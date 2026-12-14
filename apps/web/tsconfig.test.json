@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": ".test-dist",
+    "rootDir": ".",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "incremental": false
+  },
+  "include": [
+    "src/types/**/*.ts",
+    "src/features/auth/types.ts",
+    "src/features/auth/permissions.ts",
+    "src/lib/session.ts",
+    "src/services/authService.ts",
+    "src/services/mock/authFixtures.ts",
+    "src/services/mock/mockAuthService.ts",
+    "tests/**/*.ts"
+  ]
+}

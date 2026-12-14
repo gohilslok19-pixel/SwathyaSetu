@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwasthSetu — On-Device Risk Result</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-green': '#16865B',
+        'dark-green': '#116746',
+        'mint-green': '#E7F6EE',
+        'background': '#F6F8F7',
+        'white-surface': '#FFFFFF',
+        'primary-text': '#182C25',
+        'secondary-text': '#718078',
+        'warning-amber': '#F2A900',
+        'critical-red': '#D93636',
+        'border': '#E4EBE7',
+        'primary': '#16865B',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#116746',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E7F6EE',
+        'on-primary-container': '#182C25',
+        'surface': '#F6F8F7',
+        'on-surface': '#182C25',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#182C25',
+        'surface-muted': '#EDF2EC',
+        'on-surface-muted': '#434844',
+        'outline': '#E4EBE7',
+        'warning': '#F2A900',
+        'on-warning': '#182C25',
+        'warning-container': '#FFF6DB',
+        'on-warning-container': '#4D3400',
+        'critical': '#D93636',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#690005',
+        'success': '#16865B',
+        'on-success': '#FFFFFF',
+        'success-container': '#E7F6EE',
+        'on-success-container': '#003823',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="bg-surface-card border-b border-outline px-page-margin py-3 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Back" class="w-10 h-10 rounded-full bg-surface text-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Risk Assessment</h1>
+      </div>
+      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container">
+        <span class="material-symbols-outlined text-[14px] text-primary-dark" aria-hidden="true">offline_pin</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">On-Device Rules</span>
+      </span>
+    </header>
+
+    <main class="px-page-margin pt-gutter-md flex flex-col gap-gutter-md">
+      <!-- State Switcher for Previewing All 3 Risk Tiers -->
+      <div class="grid grid-cols-3 gap-1.5 bg-surface-card p-1.5 rounded-full border border-outline" role="tablist" aria-label="Risk level preview">
+        <button type="button" onclick="setRisk(&#39;red&#39;)" class="py-2 rounded-full bg-critical text-on-critical font-label text-label-md">RED</button>
+        <button type="button" onclick="setRisk(&#39;amber&#39;)" class="py-2 rounded-full text-on-surface-muted font-label text-label-md">AMBER</button>
+        <button type="button" onclick="setRisk(&#39;green&#39;)" class="py-2 rounded-full text-on-surface-muted font-label text-label-md">GREEN</button>
+      </div>
+
+      <!-- RED State Card -->
+      <section id="card-red" class="bg-surface-card rounded-xl border-2 border-critical p-gutter-md shadow-[0_4px_16px_rgba(217,54,54,0.12)] flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm bg-critical-container text-on-critical-container p-gutter-md rounded-lg">
+          <span class="material-symbols-outlined text-[32px] shrink-0" aria-hidden="true">emergency</span>
+          <div>
+            <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wide block">RED — Critical Risk</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Urgent Medical Referral</h2>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Recorded Measurement</span>
+          <p data-design-text-token="title-md" class="font-mono text-title-md text-critical">BP 170/112 — Very High</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Reason: Severe hypertension with swelling during pregnancy (7 mo).</p>
+        </div>
+
+        <div class="rounded-lg bg-surface p-3 border border-outline">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface block mb-1">Recommended Action</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Refer immediately to PHC Mohanlalganj and call Medical Officer.</p>
+        </div>
+
+        <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[52px] rounded-md bg-critical text-on-critical font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_hospital</span>
+          <span data-design-text-token="label-lg">Proceed to Critical Referral</span>
+        </button>
+      </section>
+
+      <!-- AMBER State Card -->
+      <section id="card-amber" hidden class="bg-surface-card rounded-xl border-2 border-warning p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm bg-warning-container text-on-warning-container p-gutter-md rounded-lg">
+          <span class="material-symbols-outlined text-[32px] shrink-0" aria-hidden="true">info</span>
+          <div>
+            <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wide block">AMBER — Moderate Risk</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Needs Attention</h2>
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Recorded Measurement</span>
+          <p data-design-text-token="title-md" class="font-mono text-title-md text-on-warning-container">Temp 101.4°F • Fever</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Recommended Action: Schedule 48-hour follow-up visit and advise hydration.</p>
+        </div>
+      </section>
+
+      <!-- GREEN State Card -->
+      <section id="card-green" hidden class="bg-surface-card rounded-xl border-2 border-primary p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm bg-success-container text-on-success-container p-gutter-md rounded-lg">
+          <span class="material-symbols-outlined text-[32px] shrink-0" aria-hidden="true">check_circle</span>
+          <div>
+            <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wide block">GREEN — Low Risk</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Normal / Routine</h2>
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Recorded Measurement</span>
+          <p data-design-text-token="title-md" class="font-mono text-title-md text-primary-dark">BP 122/78 • SpO2 98%</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Recommended Action: Continue routine monthly follow-up schedule.</p>
+        </div>
+      </section>
+
+      <!-- Screening Disclaimer -->
+      <footer class="rounded-lg bg-surface-card border border-outline p-gutter-md flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[18px] text-on-surface-muted mt-0.5" aria-hidden="true">policy</span>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+          Screening alert based on approved clinical rule sets — medical assessment required. Final decision belongs to the qualified doctor.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function setRisk(tier) {
+      document.getElementById('card-red').hidden = tier !== 'red';
+      document.getElementById('card-amber').hidden = tier !== 'amber';
+      document.getElementById('card-green').hidden = tier !== 'green';
+    }
+  </script>
+
+
+</body></html>

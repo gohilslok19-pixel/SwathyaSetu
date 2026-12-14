@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwasthSetu — Offline PIN Unlock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-green': '#16865B',
+        'dark-green': '#116746',
+        'mint-green': '#E7F6EE',
+        'background': '#F6F8F7',
+        'white-surface': '#FFFFFF',
+        'primary-text': '#182C25',
+        'secondary-text': '#718078',
+        'warning-amber': '#F2A900',
+        'critical-red': '#D93636',
+        'border': '#E4EBE7',
+        'primary': '#16865B',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#116746',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E7F6EE',
+        'on-primary-container': '#182C25',
+        'surface': '#F6F8F7',
+        'on-surface': '#182C25',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#182C25',
+        'surface-muted': '#EDF2EC',
+        'on-surface-muted': '#434844',
+        'outline': '#E4EBE7',
+        'warning': '#F2A900',
+        'on-warning': '#182C25',
+        'warning-container': '#FFF6DB',
+        'on-warning-container': '#4D3400',
+        'critical': '#D93636',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#690005',
+        'success': '#16865B',
+        'on-success': '#FFFFFF',
+        'success-container': '#E7F6EE',
+        'on-success-container': '#003823',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface px-page-margin py-gutter-lg flex flex-col justify-between gap-gutter-md" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container border border-outline">
+        <span class="material-symbols-outlined text-[16px] text-primary-dark" aria-hidden="true">cloud_off</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Offline Mode</span>
+      </span>
+
+      <button type="button" onclick="toggleLockDemo()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-card border border-outline text-on-surface-muted">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Preview Lock Warning</span>
+      </button>
+    </header>
+
+    <section class="flex flex-col items-center text-center gap-gutter-sm">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBEdyyq_SDhY5irZNGN0t-bsFAZP7di2DmDqj5gr5GIFX0NP52IBpkAH0gOUyT0J17xQFGztlp4W1xJ7nuhoP_jDfcrrk2l5CJ8jyzC_0mlpxeBmc2Rk9yfl9lt4k0jbRAh8b0csZ316_hikQSwEUbizA0QWu-k2aatIiEVBb5CuKDYTGBPiSvFckE7WdHnRl5pwj1id4beaiU3kk7mPGs147FrougVIamhTEM1gyPjgZXtDw" alt="Meena Kumari, ASHA Worker" class="w-20 h-20 rounded-full object-cover border-2 border-primary shadow-[0_4px_14px_rgba(22,134,91,0.18)]">
+      <div>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Namaste, ASHA Worker</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Meena Kumari • Village Rampur</p>
+      </div>
+
+      <div class="flex items-center justify-center gap-gutter-md my-gutter-sm" aria-label="4-digit PIN entry">
+        <span id="dot-1" class="w-4 h-4 rounded-full bg-primary"></span>
+        <span id="dot-2" class="w-4 h-4 rounded-full bg-primary"></span>
+        <span id="dot-3" class="w-4 h-4 rounded-full bg-surface-card border-2 border-outline"></span>
+        <span id="dot-4" class="w-4 h-4 rounded-full bg-surface-card border-2 border-outline"></span>
+      </div>
+
+      <div id="lock-warning" hidden class="w-full rounded-md bg-warning-container text-on-warning-container p-gutter-md text-left flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">lock_clock</span>
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">4 of 5 attempts used</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md">For patient privacy, 5 wrong PINs will lock this device for 15 minutes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-3 gap-gutter-sm max-w-[300px] w-full mx-auto" aria-label="Numeric PIN keypad">
+      <button type="button" onclick="tapKey(&#39;1&#39;)" class="min-h-[56px] rounded-xl bg-surface-card border border-outline text-headline-md font-headline text-on-surface hover:bg-primary-container active:scale-95 transition-all duration-state-change">1</button>
+      <button type="button" onclick="tapKey(&#39;2&#39;)" class="min-h-[56px] rounded-xl bg-surface-card border border-outline text-headline-md font-headline text-on-surface hover:bg-primary-container active:scale-95 transition-all duration-state-change">2</button>
+      <button type="button" onclick="tapKey(&#39;3&#39;)" class="min-h-[56px] rounded-xl bg-surface-card border border-outline text-headline-md font-headline text-on-surface hover:bg-primary-container active:scale-95 transition-all duration-state-change">3</button>
+      <button type="button" onclick="tapKey(&#39;4&#39;)" class="min-h-[56px] rounded-xl bg-surface-card border border-outline text-headline-md font-headline text-on-surface hover:bg-primary-container active:scale-95 transition-all duration-state-change">4</button>
+      <button type="button" onclick="tapKey(&#39;5&#39;)" class="min-h-[56px] rounded-xl bg-surface-card border border-outline text-headline-md font-headline text-on-surface hover:bg-primary-container active:scale-95 transition-all duration-state-change">5</button>
+      <button type="button" onclick="tapKey(&#39;6&#39;)" class="min-h-[56px] rounded-xl bg-surface-card border border-outline text-headline-md font-headline text-on-surface hover:bg-primary-container active:scale-95 transition-all duration-state-change">6</button>
+      <button type="button" onclick="tapKey(&#39;7&#39;)" class="min-h-[56px] rounded-xl bg-surface-card border border-outline text-headline-md font-headline text-on-surface hover:bg-primary-container active:scale-95 transition-all duration-state-change">7</button>
+      <button type="button" onclick="tapKey(&#39;8&#39;)" class="min-h-[56px] rounded-xl bg-surface-card border border-outline text-headline-md font-headline text-on-surface hover:bg-primary-container active:scale-95 transition-all duration-state-change">8</button>
+      <button type="button" onclick="tapKey(&#39;9&#39;)" class="min-h-[56px] rounded-xl bg-surface-card border border-outline text-headline-md font-headline text-on-surface hover:bg-primary-container active:scale-95 transition-all duration-state-change">9</button>
+      <button type="button" onclick="clearPin()" aria-label="Clear PIN" class="min-h-[56px] rounded-xl bg-surface-muted text-label-lg font-label text-on-surface-muted hover:bg-outline active:scale-95 transition-all duration-state-change">Clear</button>
+      <button type="button" onclick="tapKey(&#39;0&#39;)" class="min-h-[56px] rounded-xl bg-surface-card border border-outline text-headline-md font-headline text-on-surface hover:bg-primary-container active:scale-95 transition-all duration-state-change">0</button>
+      <button type="button" onclick="backspacePin()" aria-label="Backspace" class="min-h-[56px] rounded-xl bg-surface-muted text-on-surface-muted hover:bg-outline active:scale-95 transition-all duration-state-change flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">backspace</span>
+      </button>
+    </section>
+
+    <footer class="flex flex-col gap-gutter-sm">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center min-h-[52px] px-gutter-lg py-3 rounded-md bg-primary text-on-primary font-label hover:bg-primary-dark">
+        <span data-design-text-token="label-lg" class="text-label-lg">Unlock App</span>
+      </button>
+      <div class="flex items-center justify-between px-gutter-xs">
+        <a href="#forgot-pin" data-design-text-token="label-lg" class="font-label text-label-lg text-primary-dark">Forgot PIN?</a>
+        <a href="#reconnect" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Reconnect online</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    var pinLen = 2;
+    function renderDots() {
+      for (var i = 1; i <= 4; i++) {
+        var el = document.getElementById('dot-' + i);
+        if (i <= pinLen) {
+          el.className = 'w-4 h-4 rounded-full bg-primary';
+        } else {
+          el.className = 'w-4 h-4 rounded-full bg-surface-card border-2 border-outline';
+        }
+      }
+    }
+    function tapKey() { if (pinLen < 4) { pinLen++; renderDots(); } }
+    function backspacePin() { if (pinLen > 0) { pinLen--; renderDots(); } }
+    function clearPin() { pinLen = 0; renderDots(); }
+    function toggleLockDemo() {
+      var box = document.getElementById('lock-warning');
+      box.hidden = !box.hidden;
+    }
+  </script>
+
+
+</body></html>

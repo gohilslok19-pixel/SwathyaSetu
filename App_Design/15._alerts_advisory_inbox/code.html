@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwasthSetu — Alerts &amp; Advisory Inbox</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-green': '#16865B',
+        'dark-green': '#116746',
+        'mint-green': '#E7F6EE',
+        'background': '#F6F8F7',
+        'white-surface': '#FFFFFF',
+        'primary-text': '#182C25',
+        'secondary-text': '#718078',
+        'warning-amber': '#F2A900',
+        'critical-red': '#D93636',
+        'border': '#E4EBE7',
+        'primary': '#16865B',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#116746',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E7F6EE',
+        'on-primary-container': '#182C25',
+        'surface': '#F6F8F7',
+        'on-surface': '#182C25',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#182C25',
+        'surface-muted': '#EDF2EC',
+        'on-surface-muted': '#434844',
+        'outline': '#E4EBE7',
+        'warning': '#F2A900',
+        'on-warning': '#182C25',
+        'warning-container': '#FFF6DB',
+        'on-warning-container': '#4D3400',
+        'critical': '#D93636',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#690005',
+        'success': '#16865B',
+        'on-success': '#FFFFFF',
+        'success-container': '#E7F6EE',
+        'on-success-container': '#003823',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface relative pb-40" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="bg-surface-card border-b border-outline px-page-margin pt-gutter-md pb-gutter-sm flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Alerts &amp; Advisories</h1>
+        <span class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Stored Offline</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" onclick="filterAlerts(&#39;all&#39;)" class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md">All (3)</button>
+        <button type="button" onclick="filterAlerts(&#39;doctor&#39;)" class="px-3.5 py-1.5 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md">Doctor Advice</button>
+        <button type="button" onclick="filterAlerts(&#39;supervisor&#39;)" class="px-3.5 py-1.5 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md">Supervisor</button>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-gutter-md flex flex-col gap-gutter-sm">
+      <article data-type="doctor" class="bg-surface-card rounded-lg border-2 border-primary p-gutter-md shadow-[0_2px_10px_rgba(24,44,37,0.05)] flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-container text-primary-dark font-label text-label-md">Doctor Advice</span>
+          <span class="px-2 py-0.5 rounded-full bg-critical-container text-on-critical-container font-label text-label-md">High Priority</span>
+        </div>
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">PHC Visit for Sunita Devi</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">&#34;Please arrange a PHC visit for this patient tomorrow.&#34;</p>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Dr. Rajesh Verma • 14 Dec 2026</p>
+        <div class="pt-gutter-xs border-t border-outline flex items-center justify-between">
+          <button type="button" class="font-label text-label-lg text-primary-dark">Mark as Read</button>
+          <button type="button" class="font-label text-label-lg text-on-surface">View Details</button>
+        </div>
+      </article>
+
+      <article data-type="supervisor" class="bg-surface-card rounded-lg border border-outline p-gutter-md shadow-[0_2px_10px_rgba(24,44,37,0.05)] flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Supervisor Advisory</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Expires 20 Dec</span>
+        </div>
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Village Fever Screening Drive</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">&#34;Fever screening is being increased in your village. Please check households as advised.&#34;</p>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">ANM Supervisor • Rampur • 13 Dec 2026</p>
+        <div class="pt-gutter-xs border-t border-outline flex items-center justify-between">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Read</span>
+          <button type="button" class="font-label text-label-lg text-primary-dark">View Details</button>
+        </div>
+      </article>
+    </main>
+
+    <!-- Floating Action Button (+ New Visit) -->
+    <a href="#new-visit" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="fixed bottom-24 right-4 z-40 inline-flex items-center gap-gutter-sm min-h-[48px] px-gutter-md py-3 rounded-full bg-primary text-on-primary shadow-[0_8px_20px_rgba(22,134,91,0.30)] hover:bg-primary-dark">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+      <span data-design-text-token="label-lg" class="font-label text-label-lg">New Visit</span>
+    </a>
+
+    <!-- Floating Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-4 left-4 right-4 z-40 max-w-[358px] mx-auto bg-surface-card rounded-xl border border-outline shadow-[0_8px_24px_rgba(24,44,37,0.10)] px-2 py-1.5 grid grid-cols-5 gap-1">
+      <a href="#home" class="flex flex-col items-center justify-center py-1.5 rounded-md text-on-surface-muted hover:bg-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Home</span>
+      </a>
+      <a href="#families" class="flex flex-col items-center justify-center py-1.5 rounded-md text-on-surface-muted hover:bg-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">family_restroom</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Families</span>
+      </a>
+      <a href="#visits" class="flex flex-col items-center justify-center py-1.5 rounded-md text-on-surface-muted hover:bg-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">assignment</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Visits</span>
+      </a>
+      <a href="#alerts" aria-current="page" class="flex flex-col items-center justify-center py-1.5 rounded-md bg-primary-container text-primary-dark">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">notifications</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Alerts</span>
+      </a>
+      <a href="#profile" class="flex flex-col items-center justify-center py-1.5 rounded-md text-on-surface-muted hover:bg-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function filterAlerts(type) {
+      var cards = document.querySelectorAll('article[data-type]');
+      cards.forEach(function(c) {
+        c.hidden = type !== 'all' && c.getAttribute('data-type') !== type;
+      });
+    }
+  </script>
+
+
+</body></html>

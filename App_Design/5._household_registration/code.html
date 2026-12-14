@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwasthSetu — Household Registration</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-green': '#16865B',
+        'dark-green': '#116746',
+        'mint-green': '#E7F6EE',
+        'background': '#F6F8F7',
+        'white-surface': '#FFFFFF',
+        'primary-text': '#182C25',
+        'secondary-text': '#718078',
+        'warning-amber': '#F2A900',
+        'critical-red': '#D93636',
+        'border': '#E4EBE7',
+        'primary': '#16865B',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#116746',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#E7F6EE',
+        'on-primary-container': '#182C25',
+        'surface': '#F6F8F7',
+        'on-surface': '#182C25',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#182C25',
+        'surface-muted': '#EDF2EC',
+        'on-surface-muted': '#434844',
+        'outline': '#E4EBE7',
+        'warning': '#F2A900',
+        'on-warning': '#182C25',
+        'warning-container': '#FFF6DB',
+        'on-warning-container': '#4D3400',
+        'critical': '#D93636',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#690005',
+        'success': '#16865B',
+        'on-success': '#FFFFFF',
+        'success-container': '#E7F6EE',
+        'on-success-container': '#003823',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="bg-surface-card border-b border-outline px-page-margin py-3 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Back" class="w-10 h-10 rounded-full bg-surface text-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Register Household</h1>
+      </div>
+      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container">
+        <span class="material-symbols-outlined text-[14px] text-primary-dark" aria-hidden="true">cloud_off</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Offline</span>
+      </span>
+    </header>
+
+    <main class="px-page-margin pt-gutter-md flex flex-col gap-gutter-md">
+      <!-- Progress indicator -->
+      <div class="flex items-center justify-between gap-gutter-sm bg-surface-card rounded-lg border border-outline p-3">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md">1</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Household Details</span>
+        </div>
+        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Step 1 of 2</span>
+      </div>
+
+      <!-- Registration Form -->
+      <form class="bg-surface-card rounded-xl border border-outline p-gutter-md shadow-[0_2px_10px_rgba(24,44,37,0.05)] flex flex-col gap-gutter-md" onsubmit="event.preventDefault();">
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Household Head Name</span>
+          <input type="text" value="Ramesh Yadav" placeholder="Enter head of family name" class="w-full min-h-[48px] px-gutter-md py-3 rounded-md bg-surface border border-outline text-body-lg text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </label>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">House Number</span>
+            <input type="text" value="House #14" placeholder="e.g., #14" class="w-full min-h-[48px] px-gutter-md py-3 rounded-md bg-surface border border-outline text-body-lg text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Village</span>
+            <select class="w-full min-h-[48px] px-3 py-3 rounded-md bg-surface border border-outline text-body-lg text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+              <option selected>Rampur</option>
+              <option>Mohanlalganj</option>
+              <option>Sissendi</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Locality / Tola</span>
+          <input type="text" value="East Tola, Near Primary School" placeholder="Street or landmark" class="w-full min-h-[48px] px-gutter-md py-3 rounded-md bg-surface border border-outline text-body-lg text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </label>
+
+        <div class="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-outline">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Household Members (3)</span>
+            <button type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-primary-container text-primary-dark font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_add</span>
+              <span data-design-text-token="label-md">Add Member</span>
+            </button>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between p-2.5 rounded-md bg-surface border border-outline">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Ramesh Yadav (34M)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary-dark">Head</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-md bg-surface border border-outline">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Sunita Devi (28F)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-critical-container bg-critical-container px-2 py-0.5 rounded-full">Pregnant</span>
+            </div>
+          </div>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-lg py-3 rounded-md bg-primary text-on-primary hover:bg-primary-dark">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">save</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Save Household Locally</span>
+        </button>
+      </form>
+
+      <!-- Registered Household Card Preview -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Saved Household Card</h2>
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-lg border border-outline p-gutter-md shadow-[0_2px_10px_rgba(24,44,37,0.05)] flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between">
+            <div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary-dark">HH-RMP-014</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Ramesh Yadav Family</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Rampur • 3 Members</p>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">offline_pin</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Saved Offline</span>
+            </span>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
