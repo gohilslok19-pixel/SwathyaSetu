@@ -1,0 +1,37 @@
+# Render blueprint for the Village Health System sync API.
+# Deploy: push this repo to GitHub -> Render -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: village-health-sync-api
+    runtime: node
+    plan: starter
+    region: singapore
+    rootDir: sync-api
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: USE_MOCK_DB
+        value: "false"
+      - key: LOG_LEVEL
+        value: info
+      - key: PORT
+        value: "10000"
+      # ---- Set these in the Render dashboard (never commit real values) ----
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: AI_API_URL
+        sync: false
+      - key: AI_INTERNAL_KEY
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: MOBILE_ORIGIN
+        sync: false

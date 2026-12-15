@@ -1,0 +1,115 @@
+{
+  "version": "1.0.0",
+  "description": "Deterministic medical triage rules for the Village Health System. Evaluated server-side on every visit. The server result always overrides any client-submitted risk level.",
+  "levels": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+  "rules": [
+    {
+      "id": "R001",
+      "severity": "CRITICAL",
+      "title": "Severe hypoxaemia",
+      "rationale": "SpO2 below 90% indicates severe hypoxia. Refer immediately.",
+      "when": { "all": [{ "field": "spo2", "op": "lt", "value": 90 }] }
+    },
+    {
+      "id": "R002",
+      "severity": "CRITICAL",
+      "title": "Hypertensive crisis",
+      "rationale": "Systolic >= 180 or diastolic >= 120 mmHg is a hypertensive emergency.",
+      "when": {
+        "any": [
+          { "field": "systolic_bp", "op": "gte", "value": 180 },
+          { "field": "diastolic_bp", "op": "gte", "value": 120 }
+        ]
+      }
+    },
+    {
+      "id": "R003",
+      "severity": "CRITICAL",
+      "title": "Very high fever",
+      "rationale": "Temperature >= 40 C suggests severe infection. Refer the same day.",
+      "when": { "all": [{ "field": "temp_c", "op": "gte", "value": 40 }] }
+    },
+    {
+      "id": "R004",
+      "severity": "CRITICAL",
+      "title": "Breathing difficulty",
+      "rationale": "Reported breathing difficulty or respiratory rate >= 30 needs urgent referral.",
+      "when": {
+        "any": [
+          { "field": "symptoms", "op": "includes", "value": "breathing_difficulty" },
+          { "field": "symptoms", "op": "includes", "value": "severe_chest_pain" },
+          { "field": "respiratory_rate", "op": "gte", "value": 30 }
+        ]
+      }
+    },
+    {
+      "id": "R005",
+      "severity": "HIGH",
+      "title": "Dehydration / diarrhoea cluster",
+      "rationale": "Diarrhoea with any dehydration sign needs oral rehydration and a same-day review.",
+      "when": {
+        "all": [
+          { "field": "symptoms", "op": "includes", "value": "diarrhoea" },
+          {
+            "any": [
+              { "field": "symptoms", "op": "includes", "value": "dehydration" },
+              { "field": "symptoms", "op": "includes", "value": "sunken_eyes" },
+              { "field": "symptoms", "op": "includes", "value": "skin_turgor_poor" },
+              { "field": "symptoms", "op": "includes", "value": "vomiting" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "R006",
+      "severity": "HIGH",
+      "title": "High fever",
+      "rationale": "Temperature >= 38.5 C needs fever work-up and malaria/dengue screening.",
+      "when": { "all": [{ "field": "temp_c", "op": "gte", "value": 38.5 }] }
+    },
+    {
+      "id": "R007",
+      "severity": "HIGH",
+      "title": "Stage 2 hypertension",
+      "rationale": "Systolic >= 160 or diastolic >= 100 mmHg needs a doctor review.",
+      "when": {
+        "any": [
+          { "field": "systolic_bp", "op": "gte", "value": 160 },
+          { "field": "diastolic_bp", "op": "gte", "value": 100 }
+        ]
+      }
+    },
+    {
+      "id": "R008",
+      "severity": "HIGH",
+      "title": "Abnormal pulse",
+      "rationale": "Pulse >= 120 or <= 50 bpm is outside the safe range for a field visit.",
+      "when": {
+        "any": [
+          { "field": "pulse", "op": "gte", "value": 120 },
+          { "field": "pulse", "op": "lte", "value": 50 }
+        ]
+      }
+    },
+    {
+      "id": "R009",
+      "severity": "MEDIUM",
+      "title": "Low oxygen saturation",
+      "rationale": "SpO2 between 90% and 93% needs a repeat reading and close follow-up.",
+      "when": { "all": [{ "field": "spo2", "op": "lt", "value": 94 }] }
+    },
+    {
+      "id": "R010",
+      "severity": "MEDIUM",
+      "title": "Stage 1 hypertension",
+      "rationale": "Systolic >= 140 or diastolic >= 90 mmHg needs lifestyle advice and follow-up.",
+      "when": {
+        "any": [
+          { "field": "systolic_bp", "op": "gte", "value": 140 },
+          { "field": "diastolic_bp", "op": "gte", "value": 90 }
+        ]
+      }
+    }
+  ]
+}
