@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js build output & caches
+.next/
+out/
+build/
+.test-dist/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local environment secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "description": "Shared clinical risk evaluation rules used by both mobile offline risk engine and sync-api server verification.",
+  "thresholds": {
+    "bp_systolic_high": 140,
+    "bp_systolic_critical": 160,
+    "bp_diastolic_high": 90,
+    "bp_diastolic_critical": 100,
+    "spo2_low": 94,
+    "spo2_critical": 90,
+    "temp_f_high": 100.4,
+    "temp_f_critical": 103.0,
+    "rbs_high": 200,
+    "rbs_critical": 300,
+    "hb_low": 9.0,
+    "hb_critical": 7.0,
+    "respiratory_rate_pediatric_high": 40,
+    "respiratory_rate_pediatric_critical": 50,
+    "watery_stools_24h_high": 5,
+    "watery_stools_24h_critical": 8
+  },
+  "danger_symptoms": [
+    { "id": "chest_indrawing", "label": "Chest indrawing (pediatric)", "severity": "HIGH" },
+    { "id": "severe_dehydration", "label": "Severe dehydration / sunken eyes", "severity": "HIGH" },
+    { "id": "convulsions", "label": "Convulsions / seizures", "severity": "HIGH" },
+    { "id": "unconscious", "label": "Lethargy / unconsciousness", "severity": "HIGH" },
+    { "id": "reduced_fetal_movement", "label": "Reduced fetal movement", "severity": "HIGH" },
+    { "id": "vaginal_bleeding", "label": "Antepartum bleeding", "severity": "HIGH" },
+    { "id": "rash_with_fever", "label": "Generalized rash with high fever", "severity": "MEDIUM" },
+    { "id": "persistent_dizziness", "label": "Persistent dizziness / blurred vision", "severity": "MEDIUM" },
+    { "id": "dysuria_pregnancy", "label": "Dysuria during pregnancy", "severity": "MEDIUM" }
+  ],
+  "scoring": {
+    "critical_hit_points": 3,
+    "warning_hit_points": 1,
+    "pregnant_multiplier": 1.5,
+    "child_under_5_multiplier": 1.3,
+    "levels": {
+      "HIGH_MIN_SCORE": 3,
+      "MEDIUM_MIN_SCORE": 1
+    }
+  }
+}

@@ -1,0 +1,9 @@
+export { DoctorOverviewView } from "./DoctorOverviewView";
+export { TriageQueueView } from "./TriageQueueView";
+export { PatientRecordsView } from "./PatientRecordsView";
+export { PatientProfileView } from "./PatientProfileView";
+export { ReferralWorkflowView } from "./ReferralWorkflowView";
+export { DoctorAdviceView } from "./DoctorAdviceView";
+export { OutbreakInsightsView } from "./OutbreakInsightsView";
+export { WatchlistView } from "./WatchlistView";
+export { HealthReportsView } from "./HealthReportsView";

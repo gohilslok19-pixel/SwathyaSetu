@@ -1,0 +1,11 @@
+export { SupervisorOverviewView } from "./SupervisorOverviewView";
+export { VillageMonitoringView } from "./VillageMonitoringView";
+export { VillageDetailView } from "./VillageDetailView";
+export { AshaWorkerMonitoringView } from "./AshaWorkerMonitoringView";
+export { AshaWorkerDetailView } from "./AshaWorkerDetailView";
+export { DoctorAssignmentView } from "./DoctorAssignmentView";
+export { OutbreakResponseView } from "./OutbreakResponseView";
+export { CoverageTargetsView } from "./CoverageTargetsView";
+export { ReportsAnalyticsView } from "./ReportsAnalyticsView";
+export { UserManagementView } from "./UserManagementView";
+export { BroadcastAdvisoryView } from "./BroadcastAdvisoryView";
