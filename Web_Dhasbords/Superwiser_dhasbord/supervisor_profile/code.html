@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supervisor Profile &amp; Settings — SwasthSetu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'healthcare-green': '#16A34A',
+        'dark-green': '#166534',
+        'soft-mint': '#E8F7EE',
+        'background': '#F7F9FC',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#64748B',
+        'border': '#E2E8F0',
+        'primary': '#166534',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E8F7EE',
+        'on-primary-container': '#166534',
+        'normal': '#16A34A',
+        'normal-container': '#E8F7EE',
+        'on-normal-container': '#166534',
+        'warning': '#A56A07',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#93000B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'metric-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-size: 20px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-scrim" class="fixed inset-0 bg-on-surface/35 z-40 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-50 min-h-[1024px] w-64 bg-surface border-r border-border flex flex-col justify-between -translate-x-full lg:translate-x-0 shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-4 flex flex-col gap-6">
+        <div class="flex items-center justify-between gap-2 px-2 pt-1">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded bg-primary-container text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined" aria-hidden="true">hub</span></div>
+            <div class="min-w-0">
+              <div class="font-headline text-headline-sm text-on-surface leading-tight">SwasthSetu</div>
+              <div class="font-label text-label-sm text-secondary-text">Healthcare Operations</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Close navigation" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded text-secondary-text"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+        </div>
+        <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+          <a href="../supervisor-overview/SupervisorOverview.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle font-label text-label-lg"><span class="material-symbols-outlined shrink-0" aria-hidden="true">dashboard</span><span>Overview</span></a>
+          <a href="../village-monitoring/VillageMonitoring.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle font-label text-label-lg"><span class="material-symbols-outlined shrink-0" aria-hidden="true">location_on</span><span>Village Monitoring</span></a>
+          <a href="../asha-worker-monitoring/AshaWorkerMonitoring.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle font-label text-label-lg"><span class="material-symbols-outlined shrink-0" aria-hidden="true">groups</span><span>ASHA Workers</span></a>
+          <a href="../doctor-assignment/DoctorAssignment.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle font-label text-label-lg"><span class="material-symbols-outlined shrink-0" aria-hidden="true">stethoscope</span><span>Doctor Assignment</span></a>
+          <a href="../outbreak-response/OutbreakResponseCenter.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle font-label text-label-lg"><span class="material-symbols-outlined shrink-0" aria-hidden="true">warning</span><span>Outbreak Response</span></a>
+          <a href="../coverage-targets/CoverageAndTargets.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle font-label text-label-lg"><span class="material-symbols-outlined shrink-0" aria-hidden="true">track_changes</span><span>Coverage &amp; Targets</span></a>
+          <a href="../reports-analytics/ReportsAndAnalytics.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle font-label text-label-lg"><span class="material-symbols-outlined shrink-0" aria-hidden="true">bar_chart</span><span>Reports &amp; Analytics</span></a>
+          <a href="../user-management/UserManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle font-label text-label-lg"><span class="material-symbols-outlined shrink-0" aria-hidden="true">manage_accounts</span><span>User Management</span></a>
+          <a href="../broadcast-advisory/BroadcastAdvisory.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle font-label text-label-lg"><span class="material-symbols-outlined shrink-0" aria-hidden="true">campaign</span><span>Broadcast Advisory</span></a>
+        </nav>
+      </div>
+      <div class="p-4 border-t border-border flex flex-col gap-1">
+        <a href="../notifications/Notifications.html" class="flex items-center justify-between px-3 py-2 rounded text-secondary-text hover:bg-surface-subtle font-label text-label-lg"><span class="flex items-center gap-3"><span class="material-symbols-outlined" aria-hidden="true">notifications</span><span>Notifications</span></span><span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-critical text-on-critical font-label text-label-sm">4</span></a>
+        <a href="../supervisor-profile/SupervisorProfile.html" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-container text-on-primary-container font-label text-label-lg" aria-current="page"><span class="material-symbols-outlined shrink-0" aria-hidden="true">settings</span><span>Settings</span></a>
+        <button type="button" onclick="alert(&#39;Logged out (Demo)&#39;)" class="mt-1 flex items-center gap-3 px-3 py-2 rounded text-secondary-text hover:bg-critical-container hover:text-on-critical-container font-label text-label-lg"><span class="material-symbols-outlined shrink-0" aria-hidden="true">logout</span><span>Logout</span></button>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 bg-surface border-b border-border px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-border text-on-surface"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
+          <div>
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-label-sm text-secondary-text">
+              <a href="../supervisor-overview/SupervisorOverview.html" class="hover:text-primary">Overview</a><span aria-hidden="true">/</span><span class="text-primary">Supervisor Profile</span>
+            </nav>
+            <div class="flex items-center gap-2.5">
+              <h1 class="font-headline text-headline-md text-on-surface">Supervisor Profile &amp; Settings</h1>
+              <span class="hidden sm:inline-block font-body text-body-sm text-secondary-text">· Block-level healthcare operations</span>
+            </div>
+          </div>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-subtle text-on-surface-subtle border border-border font-label text-label-sm">Demo Data</span>
+      </header>
+
+      <main class="flex-1 p-4 lg:p-page-margin flex flex-col gap-section max-w-[1000px] w-full mx-auto">
+        <!-- Identity Header -->
+        <section class="bg-surface border border-border rounded-md p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-headline-md shrink-0">MK</div>
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface">Meera Kulkarni</h2>
+              <p class="font-body text-body-md text-secondary-text">Block Healthcare Supervisor · <span class="font-mono text-mono-sm">SUP-STP-014</span></p>
+              <p class="font-body text-body-sm text-secondary-text mt-0.5">Sitapur Block · Assigned PHCs: PHC Sitapur, PHC Rampur, PHC Devgaon</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-normal-container text-on-normal-container font-label text-label-sm self-start sm:self-center">Authorized Block Access</span>
+        </section>
+
+        <!-- Profile Settings -->
+        <section class="bg-surface border border-border rounded-md p-6 flex flex-col gap-4">
+          <h3 class="font-headline text-headline-sm text-on-surface">Profile &amp; Contact Information</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Full Name</span><input type="text" value="Meera Kulkarni" class="rounded border border-border bg-surface text-body-sm"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Official Email</span><input type="email" value="meera.kulkarni@swasthsetu.gov.in" class="rounded border border-border bg-surface text-body-sm"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Official Contact</span><input type="tel" value="+91 98XXX X4210" class="rounded border border-border bg-surface text-body-sm font-mono"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Assigned Block</span><input type="text" value="Sitapur Block" disabled class="rounded border border-border bg-surface-subtle text-on-surface-subtle text-body-sm"></label>
+          </div>
+          <button type="button" onclick="alert(&#39;Profile settings updated (Demo)&#39;)" class="self-start px-4 py-2 rounded bg-primary text-on-primary hover:bg-healthcare-green font-label text-label-md">Save Changes</button>
+        </section>
+
+        <!-- Security & Session Management -->
+        <section class="bg-surface border border-border rounded-md p-6 flex flex-col gap-4">
+          <h3 class="font-headline text-headline-sm text-on-surface">Security &amp; Session Management</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Current Password</span><input type="password" value="••••••••••••" class="rounded border border-border bg-surface text-body-sm"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">New Password</span><input type="password" placeholder="Enter new password" class="rounded border border-border bg-surface text-body-sm"></label>
+          </div>
+          <div class="p-3.5 rounded bg-background border border-border flex items-center justify-between">
+            <div>
+              <div class="font-label text-label-md text-on-surface">Active Web Session</div>
+              <div class="font-body text-body-sm text-secondary-text">Sitapur Block Office · Signed in Today, 09:15 IST</div>
+            </div>
+            <button type="button" onclick="alert(&#39;Password updated (Demo)&#39;)" class="px-3.5 py-1.5 rounded border border-border bg-surface hover:bg-surface-subtle font-label text-label-md">Change Password</button>
+          </div>
+        </section>
+
+        <!-- Logout -->
+        <section class="bg-surface border border-border rounded-md p-6 flex items-center justify-between">
+          <div>
+            <div class="font-title text-title-md text-on-surface">Sign Out of SwasthSetu</div>
+            <div class="font-body text-body-sm text-secondary-text">End your current supervisor session on this device.</div>
+          </div>
+          <button type="button" onclick="alert(&#39;Signed out (Demo)&#39;)" class="px-4 py-2 rounded bg-critical text-on-critical font-label text-label-md">Logout</button>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    function toggleMobileSidebar(open) {
+      var s = document.getElementById('app-sidebar'), c = document.getElementById('sidebar-scrim');
+      if (open) { s.classList.remove('-translate-x-full'); c.classList.remove('hidden'); }
+      else { s.classList.add('-translate-x-full'); c.classList.add('hidden'); }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,685 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supervisor Overview — SwasthSetu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#16865B',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#116746',
+        'primary-container': '#E7F6EE',
+        'on-primary-container': '#116746',
+        'mint-green': '#E7F6EE',
+        'background': '#F6F8F7',
+        'on-background': '#182C25',
+        'surface': '#FFFFFF',
+        'on-surface': '#182C25',
+        'surface-container-low': '#F6F8F7',
+        'surface-container': '#EFF4F1',
+        'surface-container-high': '#E4EBE7',
+        'on-surface-variant': '#627068',
+        'outline': '#718078',
+        'outline-variant': '#E4EBE7',
+        'warning': '#F2A900',
+        'on-warning': '#182C25',
+        'warning-container': '#FFEEDA',
+        'on-warning-container': '#432C00',
+        'error': '#D93636',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#930011',
+        'info': '#005AC2',
+        'on-info': '#FFFFFF',
+        'info-blue': '#3B82F6',
+        'info-container': '#EDF0FF',
+        'on-info-container': '#001A42',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" hidden class="fixed inset-0 bg-on-surface/40 z-30 lg:hidden"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-64 bg-surface border-r border-outline-variant flex flex-col justify-between transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-gutter-md flex flex-col gap-gutter-lg">
+        <!-- Brand & Collapse -->
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-md bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">health_and_safety</span>
+            </div>
+            <div class="sidebar-label">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface block">SwasthSetu</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Block Operations</span>
+            </div>
+          </div>
+          <button id="collapse-sidebar-btn" type="button" aria-label="Toggle sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+          </button>
+        </div>
+
+        <!-- Supervisor Navigation -->
+        <nav aria-label="Supervisor navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md bg-primary-container text-on-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Overview</span>
+          </a>
+          <a href="#village-monitoring" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">location_city</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Village Monitoring</span>
+          </a>
+          <a href="#asha-workers" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">diversity_3</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">ASHA Workers</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-error text-on-error tabular-nums sidebar-label">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">4</span>
+            </span>
+          </a>
+          <a href="#doctor-assignment" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment_ind</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Doctor Assignment</span>
+          </a>
+          <a href="#outbreak-response" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">crisis_alert</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Outbreak Response</span>
+          </a>
+          <a href="#coverage-targets" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">track_changes</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Coverage &amp; Targets</span>
+          </a>
+          <a href="#reports-analytics" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Reports &amp; Analytics</span>
+          </a>
+          <a href="#user-management" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">manage_accounts</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">User Management</span>
+          </a>
+          <a href="#broadcast-advisory" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Broadcast Advisory</span>
+          </a>
+          <a href="#notifications" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Notifications</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Profile & Logout -->
+      <div class="p-gutter-md border-t border-outline-variant flex flex-col gap-gutter-xs">
+        <a href="#profile" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md hover:bg-surface-container transition-colors duration-state-change">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDtMjOfDn4eMzfbjX2iBEw0Ef1EgFHrk_lUvIcBSGo_tmYUE3UxyGAIDrFYsXxlvpfaxQspZ9dqNSHfaAz_mcGlTp3UseRXwupey4FIMeNsz2782vadOYHBsAxRX2YJMMAfTI4xN8Wiq32xub9aG3TwwWW2Fm_46sT_UWyeZdVWxnPFZqsMNgZtCXJRjzSv1S_Wm-8OtFvcrXZkXuiEYBgG7ydcg3JsffiZSC6TxygWuBTVoTqS2PEFJ4S1ZQ" alt="Rajeshwari Nair" class="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0">
+          <div class="sidebar-label min-w-0">
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Rajeshwari Nair</p>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Sitapur Block</p>
+          </div>
+        </a>
+        <a href="#logout" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-outline-variant text-on-surface hover:bg-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <div class="hidden sm:flex items-center gap-gutter-xs text-on-surface-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Sitapur Block</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Operations Overview</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm flex-1 justify-end max-w-2xl">
+          <!-- Rounded Search Bar -->
+          <div class="relative flex-1 max-w-xs hidden md:block">
+            <span class="material-symbols-outlined text-on-surface-variant text-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search village, PHC, or ASHA..." aria-label="Search village, PHC, or ASHA" class="w-full pl-10 pr-gutter-md py-2 rounded-full border border-outline-variant bg-surface-container-low text-body-sm text-on-surface placeholder:text-on-surface-variant focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+          </div>
+
+          <!-- Date Range Selector -->
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full border border-outline-variant bg-surface text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">This Week</span>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+
+          <!-- Notification Bell -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (5 unread)" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface text-on-surface-variant border border-outline-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-hidden="true" class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span>
+          </button>
+
+          <!-- Profile Avatar -->
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDtMjOfDn4eMzfbjX2iBEw0Ef1EgFHrk_lUvIcBSGo_tmYUE3UxyGAIDrFYsXxlvpfaxQspZ9dqNSHfaAz_mcGlTp3UseRXwupey4FIMeNsz2782vadOYHBsAxRX2YJMMAfTI4xN8Wiq32xub9aG3TwwWW2Fm_46sT_UWyeZdVWxnPFZqsMNgZtCXJRjzSv1S_Wm-8OtFvcrXZkXuiEYBgG7ydcg3JsffiZSC6TxygWuBTVoTqS2PEFJ4S1ZQ" alt="Rajeshwari Nair" class="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0">
+        </div>
+      </header>
+
+      <!-- Main Dashboard Content -->
+      <main class="p-gutter-md lg:p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Greeting & Context Header -->
+        <section class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container">BLOCK HEALTHCARE OPERATIONS · SITAPUR</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Mon, 14 Dec 2026</span>
+            </div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              Welcome, Rajeshwari Nair
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              32 of 36 ASHA devices synced · 2 villages flagged for elevated fever signals and support.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline-variant text-on-surface-variant">
+              Aggregate view · Synthetic demo data
+            </span>
+          </div>
+        </section>
+
+        <!-- 8 Operational KPI Cards -->
+        <section aria-label="Block operational KPIs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Villages</span>
+              <span class="w-8 h-8 rounded-md bg-primary-container text-on-primary-container inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_city</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">24</p>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary">3 PHCs active</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Screenings This Week</span>
+              <span class="w-8 h-8 rounded-md bg-primary-container text-on-primary-container inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">2,140</p>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary">+9% vs target</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">High-Risk Cases</span>
+              <span class="w-8 h-8 rounded-md bg-warning-container text-on-warning-container inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">warning</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">64</p>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-warning-container">Aggregate count</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Active Alerts</span>
+              <span class="w-8 h-8 rounded-md bg-error-container text-on-error-container inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications_active</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-error tabular-nums">5</p>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-error">2 critical</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Unsynced Devices</span>
+              <span class="w-8 h-8 rounded-md bg-warning-container text-on-warning-container inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sync_problem</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">4</p>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-warning-container">3+ days offline</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Active ASHA Workers</span>
+              <span class="w-8 h-8 rounded-md bg-primary-container text-on-primary-container inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">diversity_3</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">34/36</p>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary">94% active</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Coverage Percentage</span>
+              <span class="w-8 h-8 rounded-md bg-primary-container text-on-primary-container inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">pie_chart</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">82.4%</p>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Target: 85%</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Pending Response Tasks</span>
+              <span class="w-8 h-8 rounded-md bg-info-container text-on-info-container inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">6</p>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-info">2 camps pending</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Main Operations Grid: Village Operations + Operational Alerts -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Village Operations Grid (8 cols) -->
+          <section class="xl:col-span-8 bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+                  Village Operations Grid
+                </h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                  Click any village card to inspect coverage, ASHA sync health, and response tasks
+                </p>
+              </div>
+              <a href="#village-monitoring" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md border border-outline-variant bg-surface text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">All 24 Villages</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+              <!-- Village 1: CRITICAL -->
+              <a href="#village-rampur" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm hover:border-primary transition-colors duration-state-change h-full">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Rampur</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">PHC Sonpur · Dr. Arvind Sharma</p>
+                  </div>
+                  <span data-component-id="badge-status-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-error-container text-on-error-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">error</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">CRITICAL</span>
+                  </span>
+                </header>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between text-body-sm">
+                    <span class="text-on-surface-variant">Household Coverage</span>
+                    <span class="font-mono text-mono-sm text-on-surface tabular-nums">64%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+                    <div class="h-full rounded-full bg-error w-[64%]"></div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs border-t border-outline-variant text-center">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">ASHAs</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">3</span>
+                  </div>
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Screenings</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">142</span>
+                  </div>
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">High-Risk</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-error tabular-nums">11</span>
+                  </div>
+                </div>
+
+                <footer class="flex items-center justify-between gap-gutter-sm text-label-md text-on-surface-variant">
+                  <span class="tabular-nums">Last sync: 18m ago</span>
+                  <span class="text-primary font-medium">Synced</span>
+                </footer>
+              </a>
+
+              <!-- Village 2: WARNING -->
+              <a href="#village-devgarh" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm hover:border-primary transition-colors duration-state-change h-full">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Devgarh</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">PHC Sonpur · Dr. Arvind Sharma</p>
+                  </div>
+                  <span data-component-id="badge-status-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">warning</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">WARNING</span>
+                  </span>
+                </header>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between text-body-sm">
+                    <span class="text-on-surface-variant">Household Coverage</span>
+                    <span class="font-mono text-mono-sm text-on-surface tabular-nums">73%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+                    <div class="h-full rounded-full bg-warning w-[73%]"></div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs border-t border-outline-variant text-center">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">ASHAs</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">2</span>
+                  </div>
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Screenings</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">98</span>
+                  </div>
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">High-Risk</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-warning-container tabular-nums">6</span>
+                  </div>
+                </div>
+
+                <footer class="flex items-center justify-between gap-gutter-sm text-label-md text-on-surface-variant">
+                  <span class="tabular-nums">Last sync: 4 days ago</span>
+                  <span class="text-on-warning-container font-medium">1 Pending Sync</span>
+                </footer>
+              </a>
+
+              <!-- Village 3: NORMAL -->
+              <a href="#village-bhimpur" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm hover:border-primary transition-colors duration-state-change h-full">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Bhimpur</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">PHC Maholi · Dr. Priya Nair</p>
+                  </div>
+                  <span data-component-id="badge-status-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">NORMAL</span>
+                  </span>
+                </header>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between text-body-sm">
+                    <span class="text-on-surface-variant">Household Coverage</span>
+                    <span class="font-mono text-mono-sm text-on-surface tabular-nums">91%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+                    <div class="h-full rounded-full bg-primary w-[91%]"></div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs border-t border-outline-variant text-center">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">ASHAs</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">3</span>
+                  </div>
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Screenings</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">214</span>
+                  </div>
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">High-Risk</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">3</span>
+                  </div>
+                </div>
+
+                <footer class="flex items-center justify-between gap-gutter-sm text-label-md text-on-surface-variant">
+                  <span class="tabular-nums">Last sync: 35m ago</span>
+                  <span class="text-primary font-medium">Synced</span>
+                </footer>
+              </a>
+
+              <!-- Village 4: NORMAL -->
+              <a href="#village-narayanpur" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm hover:border-primary transition-colors duration-state-change h-full">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Narayanpur</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">PHC Maholi · Dr. Priya Nair</p>
+                  </div>
+                  <span data-component-id="badge-status-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">NORMAL</span>
+                  </span>
+                </header>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between text-body-sm">
+                    <span class="text-on-surface-variant">Household Coverage</span>
+                    <span class="font-mono text-mono-sm text-on-surface tabular-nums">88%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+                    <div class="h-full rounded-full bg-primary w-[88%]"></div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs border-t border-outline-variant text-center">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">ASHAs</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">2</span>
+                  </div>
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Screenings</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">165</span>
+                  </div>
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">High-Risk</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">2</span>
+                  </div>
+                </div>
+
+                <footer class="flex items-center justify-between gap-gutter-sm text-label-md text-on-surface-variant">
+                  <span class="tabular-nums">Last sync: 1h ago</span>
+                  <span class="text-primary font-medium">Synced</span>
+                </footer>
+              </a>
+            </div>
+          </section>
+
+          <!-- Operational Alerts Panel (4 cols) -->
+          <section class="xl:col-span-4 bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+                  Operational Alerts
+                </h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                  Villages &amp; workers needing support
+                </p>
+              </div>
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-error text-on-error tabular-nums">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">5</span>
+              </span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <!-- Alert 1 -->
+              <article class="rounded-lg border border-outline-variant bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-error-container">FEVER CLUSTER · RAMPUR</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">20m ago</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                  Fever screening reports are 42% above the configured village baseline.
+                </p>
+                <div class="pt-gutter-xs">
+                  <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-md py-1.5 rounded-md bg-primary text-on-primary hover:bg-primary-dark transition-colors duration-state-change">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Assign Doctor Camp</span>
+                  </button>
+                </div>
+              </article>
+
+              <!-- Alert 2 -->
+              <article class="rounded-lg border border-outline-variant bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container">SYNC SUPPORT · DEVGARH</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">4d offline</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                  ASHA Meena Devi has not synchronized for 4 days (14 pending records on device).
+                </p>
+                <div class="pt-gutter-xs">
+                  <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-1.5 rounded-md bg-surface text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-state-change">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Send Sync Support</span>
+                  </button>
+                </div>
+              </article>
+
+              <!-- Alert 3 -->
+              <article class="rounded-lg border border-outline-variant bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-error-container">UNACKNOWLEDGED ALERT</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">1h ago</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                  Critical maternal alert in Kishanpur awaiting PHC acknowledgment.
+                </p>
+                <div class="pt-gutter-xs">
+                  <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-1.5 rounded-md bg-surface text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-state-change">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Acknowledge &amp; Escalate</span>
+                  </button>
+                </div>
+              </article>
+
+              <!-- Alert 4 -->
+              <article class="rounded-lg border border-outline-variant bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container">COVERAGE GAP · CHANDANPUR</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">61% vs 85%</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                  Weekly household screening coverage is below planned target.
+                </p>
+                <div class="pt-gutter-xs">
+                  <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-1.5 rounded-md bg-surface text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-state-change">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Schedule Extra Screening</span>
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      var mobileBtn = document.getElementById('mobile-menu-btn');
+      var collapseBtn = document.getElementById('collapse-sidebar-btn');
+
+      function openMobileMenu() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.hidden = false;
+      }
+      function closeMobileMenu() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.hidden = true;
+      }
+
+      if (mobileBtn) mobileBtn.addEventListener('click', openMobileMenu);
+      if (backdrop) backdrop.addEventListener('click', closeMobileMenu);
+
+      if (collapseBtn) {
+        collapseBtn.addEventListener('click', function () {
+          var collapsed = sidebar.classList.toggle('w-20');
+          sidebar.classList.toggle('w-64', !collapsed);
+          var labels = sidebar.querySelectorAll('.sidebar-label');
+          labels.forEach(function (el) {
+            el.hidden = collapsed;
+          });
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

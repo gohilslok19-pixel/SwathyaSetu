@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — SwasthSetu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#16865B',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#116746',
+        'primary-container': '#E7F6EE',
+        'on-primary-container': '#116746',
+        'mint-green': '#E7F6EE',
+        'background': '#F6F8F7',
+        'on-background': '#182C25',
+        'surface': '#FFFFFF',
+        'on-surface': '#182C25',
+        'surface-container-low': '#F6F8F7',
+        'surface-container': '#EFF4F1',
+        'surface-container-high': '#E4EBE7',
+        'on-surface-variant': '#627068',
+        'outline': '#718078',
+        'outline-variant': '#E4EBE7',
+        'warning': '#F2A900',
+        'on-warning': '#182C25',
+        'warning-container': '#FFEEDA',
+        'on-warning-container': '#432C00',
+        'error': '#D93636',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#930011',
+        'info': '#005AC2',
+        'on-info': '#FFFFFF',
+        'info-blue': '#3B82F6',
+        'info-container': '#EDF0FF',
+        'on-info-container': '#001A42',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <main class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Branding & Healthcare Illustration Panel -->
+    <section class="lg:col-span-6 bg-primary-container/60 border-b lg:border-b-0 lg:border-r border-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col justify-between gap-gutter-xl">
+      <header class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-md bg-primary text-on-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">health_and_safety</span>
+        </div>
+        <div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface block">SwasthSetu</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant block">Rural Health Coordination Platform</span>
+        </div>
+      </header>
+
+      <div class="max-w-lg mx-auto w-full flex flex-col gap-gutter-lg">
+        <div class="bg-surface border border-outline-variant rounded-xl p-gutter-md shadow-sm overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBocslprneNnnGFBnwpBKNxAPOPwHU68LGLuoFmfdVjGNCj_l-Fyr_dP5sk9lC6jhVBZGuFJxG-17ZbAGzKSmzw2-5aL9HF7B72z8EmMmZNifea1ptnZSSFXbA4vxwXJD1muAGWNXj8W26fqcP0plLA0gVfvWMh-1vPch4zhIsYamWU3QzLTrhHKdhe1L2Nw_REHDM2n48U6zjWOo2urPMsGv0ldTMg-YpEUjYOZKL7oTMWOCzbV-84YWxjFg" alt="ASHA health worker connecting rural families to Primary Health Centre doctors" class="w-full aspect-[4/3] object-cover rounded-lg">
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-on-surface text-balance">
+            Connected Care. Healthier Villages.
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">
+            Offline-first community screening synchronized from village ASHA workers to PHC Medical Officers and Block Supervisors.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-sm">
+          <div class="bg-surface border border-outline-variant rounded-lg p-gutter-md">
+            <span class="material-symbols-outlined text-primary text-[20px] mb-gutter-xs block" aria-hidden="true">offline_pin</span>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Offline-First Sync</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Field screening queues sync automatically.</p>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-lg p-gutter-md">
+            <span class="material-symbols-outlined text-primary text-[20px] mb-gutter-xs block" aria-hidden="true">clinical_notes</span>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Risk Triage</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Priority flags for PHC Medical Officers.</p>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-lg p-gutter-md">
+            <span class="material-symbols-outlined text-primary text-[20px] mb-gutter-xs block" aria-hidden="true">monitoring</span>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Block Signals</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Coverage &amp; outbreak readiness.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="flex flex-wrap items-center justify-between gap-gutter-sm text-on-surface-variant">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">Prototype · Synthetic demo environment</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">v2.4 · District Health Grid</span>
+      </footer>
+    </section>
+
+    <!-- Right Shared Login Form Panel -->
+    <section class="lg:col-span-6 bg-surface p-gutter-lg lg:p-gutter-xl flex items-center justify-center">
+      <div class="w-full max-w-md flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container w-fit">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">verified_user</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">AUTHORIZED MEDICAL &amp; OPERATIONS PORTAL</span>
+          </div>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-gutter-xs">
+            Welcome back
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Sign in with your PHC or Block credentials. Your workspace opens automatically based on your server-verified role.
+          </p>
+        </div>
+
+        <form id="login-form" class="flex flex-col gap-gutter-md" novalidate>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">
+              Email or Username
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">person</span>
+              <input id="email" name="email" type="email" autocomplete="username" placeholder="dr.arvind.sharma@swasthsetu.gov.in" value="dr.arvind.sharma@swasthsetu.gov.in" required class="w-full pl-11 pr-gutter-md py-gutter-sm rounded-md border border-outline-variant bg-surface text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">
+                Password
+              </label>
+              <a href="#forgot-password" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:text-primary-dark transition-colors duration-state-change">
+                Forgot password?
+              </a>
+            </div>
+            <div class="relative">
+              <span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock</span>
+              <input id="password" name="password" type="password" autocomplete="current-password" value="••••••••••••" required class="w-full pl-11 pr-11 py-gutter-sm rounded-md border border-outline-variant bg-surface text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20">
+              <button id="toggle-password" type="button" aria-label="Show password" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface p-1 rounded-sm transition-colors duration-state-change">
+                <span id="password-eye" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Remember this session on trusted PHC device</span>
+            </label>
+          </div>
+
+          <div id="login-feedback" hidden class="rounded-md bg-primary-container text-on-primary-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Credentials verified. Routing to your assigned role dashboard...</span>
+          </div>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-3 rounded-md bg-primary text-on-primary hover:bg-primary-dark active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign In</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md">
+            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5" aria-hidden="true">security</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Role-based access enforced server-side</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                PHC Medical Officers and Block Supervisors sign in through this unified portal. Patient-level clinical records remain restricted to authorized medical staff.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var passwordInput = document.getElementById('password');
+      var toggleBtn = document.getElementById('toggle-password');
+      var eyeIcon = document.getElementById('password-eye');
+      var form = document.getElementById('login-form');
+      var feedback = document.getElementById('login-feedback');
+
+      if (toggleBtn && passwordInput && eyeIcon) {
+        toggleBtn.addEventListener('click', function () {
+          var isHidden = passwordInput.type === 'password';
+          passwordInput.type = isHidden ? 'text' : 'password';
+          eyeIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
+          toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+      }
+
+      if (form && feedback) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          feedback.hidden = false;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

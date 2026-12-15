@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Reports — SwasthSetu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#16865B',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#116746',
+        'primary-container': '#E7F6EE',
+        'on-primary-container': '#116746',
+        'mint-green': '#E7F6EE',
+        'background': '#F6F8F7',
+        'on-background': '#182C25',
+        'surface': '#FFFFFF',
+        'on-surface': '#182C25',
+        'surface-container-low': '#F6F8F7',
+        'surface-container': '#EFF4F1',
+        'surface-container-high': '#E4EBE7',
+        'on-surface-variant': '#627068',
+        'outline': '#718078',
+        'outline-variant': '#E4EBE7',
+        'warning': '#F2A900',
+        'on-warning': '#182C25',
+        'warning-container': '#FFEEDA',
+        'on-warning-container': '#432C00',
+        'error': '#D93636',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#930011',
+        'info': '#005AC2',
+        'on-info': '#FFFFFF',
+        'info-blue': '#3B82F6',
+        'info-container': '#EDF0FF',
+        'on-info-container': '#001A42',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" hidden class="fixed inset-0 bg-on-surface/40 z-30 lg:hidden"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-64 bg-surface border-r border-outline-variant flex flex-col justify-between transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-gutter-md flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-md bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">health_and_safety</span>
+            </div>
+            <div class="sidebar-label">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface block">SwasthSetu</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block">Doctor Portal</span>
+            </div>
+          </div>
+          <button id="collapse-sidebar-btn" type="button" aria-label="Toggle sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+          </button>
+        </div>
+
+        <nav aria-label="Doctor navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Overview</span>
+          </a>
+          <a href="#triage-queue" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">emergency</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Triage Queue</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-error text-on-error tabular-nums sidebar-label">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">7</span>
+            </span>
+          </a>
+          <a href="#patient-records" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_shared</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Patient Records</span>
+          </a>
+          <a href="#referrals" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">swap_horiz</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Referrals</span>
+          </a>
+          <a href="#doctor-advice" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">clinical_notes</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Doctor Advice</span>
+          </a>
+          <a href="#outbreak-insights" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Outbreak Insights</span>
+          </a>
+          <a href="#maternal-child" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pediatrics</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Maternal &amp; Child</span>
+          </a>
+          <a href="#health-reports" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md bg-primary-container text-on-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">summarize</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Health Reports</span>
+          </a>
+          <a href="#notifications" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Notifications</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-outline-variant flex flex-col gap-gutter-xs">
+        <a href="#profile" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md hover:bg-surface-container transition-colors duration-state-change">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJ8e1MV6Uj8TulKRsZUP4AfL6Gg5pdksechwT7dAVZUwyYE_0NQkGnYNkSzFKlbeYs3KuNIkfruA10xRuJq-x2MZUD_97um57FWD7rqlb6DAhvGc_CDuZxkLnRpVvKHRiABh-VTeCzHROSn79uh4jtI4ppgI4i_dw0_7BZwsE92SgDwdWZ2azgjwg_CtPV9lewaldWmtyun6issxJLLnusM5lk0FzRuA_ty3_FfTjB5EN7nfKd4l0" alt="Dr. Arvind Sharma" class="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0">
+          <div class="sidebar-label min-w-0">
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Dr. Arvind Sharma</p>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">PHC Sonpur</p>
+          </div>
+        </a>
+        <a href="#logout" class="flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg sidebar-label">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-outline-variant text-on-surface hover:bg-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <div class="hidden sm:flex items-center gap-gutter-xs text-on-surface-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md">PHC Sonpur</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Health Reports</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md border border-outline-variant bg-surface text-on-surface hover:bg-surface-container text-label-md font-label">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            <span>Export CSV</span>
+          </button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJ8e1MV6Uj8TulKRsZUP4AfL6Gg5pdksechwT7dAVZUwyYE_0NQkGnYNkSzFKlbeYs3KuNIkfruA10xRuJq-x2MZUD_97um57FWD7rqlb6DAhvGc_CDuZxkLnRpVvKHRiABh-VTeCzHROSn79uh4jtI4ppgI4i_dw0_7BZwsE92SgDwdWZ2azgjwg_CtPV9lewaldWmtyun6issxJLLnusM5lk0FzRuA_ty3_FfTjB5EN7nfKd4l0" alt="Dr. Arvind Sharma" class="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0">
+        </div>
+      </header>
+
+      <main class="p-gutter-md lg:p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+        <section>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Health Reports</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Understand screening coverage, referrals, and follow-up activity (synthetic demo data).
+          </p>
+        </section>
+
+        <!-- 6 KPI Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-gutter-md items-stretch">
+          <article class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs h-full">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Screenings</span>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">1,284</p>
+          </article>
+          <article class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs h-full">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Households Covered</span>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">842</p>
+          </article>
+          <article class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs h-full">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">High-Risk Cases</span>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-warning-container tabular-nums">45</p>
+          </article>
+          <article class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs h-full">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Referrals</span>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-info tabular-nums">24</p>
+          </article>
+          <article class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs h-full">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Follow-up Completion</span>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-primary tabular-nums">86%</p>
+          </article>
+          <article class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-xs h-full">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Active Villages</span>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">14</p>
+          </article>
+        </section>
+
+        <!-- Charts Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+          <article class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Screenings Over Time</h2>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary">+14% MoM</span>
+            </header>
+            <svg viewBox="0 0 380 120" class="w-full h-32" aria-label="Screenings over time chart">
+              <polyline fill="none" stroke="#E4EBE7" stroke-width="1" points="10,100 370,100"></polyline>
+              <polyline fill="none" stroke="#16865B" stroke-width="3" stroke-linecap="round" points="20,90 80,76 140,80 200,60 260,48 320,32 360,22"></polyline>
+            </svg>
+          </article>
+
+          <article class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Category-wise Screening</h2>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">1,284 total</span>
+            </header>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between text-body-sm"><span>NCD / Hypertension</span><span class="font-mono tabular-nums">42%</span></div>
+                <div class="w-full h-2.5 rounded-full bg-surface-container-high"><div class="h-full rounded-full bg-primary w-[42%]"></div></div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between text-body-sm"><span>Fever &amp; Infectious</span><span class="font-mono tabular-nums">28%</span></div>
+                <div class="w-full h-2.5 rounded-full bg-surface-container-high"><div class="h-full rounded-full bg-warning w-[28%]"></div></div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between text-body-sm"><span>Maternal &amp; Child</span><span class="font-mono tabular-nums">30%</span></div>
+                <div class="w-full h-2.5 rounded-full bg-surface-container-high"><div class="h-full rounded-full bg-info w-[30%]"></div></div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Report Templates -->
+        <section class="bg-surface border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Available Reports</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <article class="rounded-lg border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Weekly Screening Summary</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Village-by-village screening &amp; risk totals.</p>
+              </div>
+              <button type="button" class="self-start px-gutter-md py-1.5 rounded-md border border-outline-variant bg-surface text-on-surface hover:bg-surface-container text-label-md font-label">Download CSV</button>
+            </article>
+            <article class="rounded-lg border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Referral Outcomes Report</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">PHC arrival &amp; treatment confirmation rates.</p>
+              </div>
+              <button type="button" class="self-start px-gutter-md py-1.5 rounded-md border border-outline-variant bg-surface text-on-surface hover:bg-surface-container text-label-md font-label">Download CSV</button>
+            </article>
+            <article class="rounded-lg border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Maternal &amp; Child Report</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Antenatal danger flags &amp; under-5 follow-ups.</p>
+              </div>
+              <button type="button" class="self-start px-gutter-md py-1.5 rounded-md border border-outline-variant bg-surface text-on-surface hover:bg-surface-container text-label-md font-label">Download CSV</button>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      var mobileBtn = document.getElementById('mobile-menu-btn');
+      var collapseBtn = document.getElementById('collapse-sidebar-btn');
+      if (mobileBtn) mobileBtn.addEventListener('click', function () { sidebar.classList.remove('-translate-x-full'); backdrop.hidden = false; });
+      if (backdrop) backdrop.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); backdrop.hidden = true; });
+      if (collapseBtn) collapseBtn.addEventListener('click', function () {
+        var collapsed = sidebar.classList.toggle('w-20');
+        sidebar.classList.toggle('w-64', !collapsed);
+        sidebar.querySelectorAll('.sidebar-label').forEach(function (el) { el.hidden = collapsed; });
+      });
+    })();
+  </script>
+
+
+</body></html>

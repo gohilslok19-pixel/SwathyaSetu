@@ -1,0 +1,713 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supervisor Overview — SwasthSetu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'healthcare-green': '#16A34A',
+        'dark-green': '#166534',
+        'soft-mint': '#E8F7EE',
+        'background': '#F7F9FC',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'secondary-text': '#64748B',
+        'border': '#E2E8F0',
+        'primary': '#166534',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E8F7EE',
+        'on-primary-container': '#166534',
+        'normal': '#16A34A',
+        'normal-container': '#E8F7EE',
+        'on-normal-container': '#166534',
+        'warning': '#A56A07',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#93000B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'metric': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'metric-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-size: 20px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Drawer Scrim -->
+    <div id="sidebar-scrim" class="fixed inset-0 bg-on-surface/35 z-40 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-50 min-h-[1024px] w-64 bg-surface border-r border-border flex flex-col justify-between transition-transform duration-surface-enter ease-surface-enter -translate-x-full lg:translate-x-0 shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-4 flex flex-col gap-6">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between gap-2 px-2 pt-1">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+            </div>
+            <div class="sidebar-label min-w-0">
+              <div class="font-headline text-headline-sm text-on-surface leading-tight">SwasthSetu</div>
+              <div class="font-label text-label-sm text-secondary-text">Healthcare Operations</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleDesktopSidebar()" aria-label="Collapse sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded text-secondary-text hover:bg-surface-subtle hover:text-on-surface">
+            <span class="material-symbols-outlined" aria-hidden="true">dock_to_left</span>
+          </button>
+          <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Close navigation" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded text-secondary-text hover:bg-surface-subtle">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+          <a href="../supervisor-overview/SupervisorOverview.html" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg" aria-current="page">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">dashboard</span>
+            <span class="sidebar-label">Overview</span>
+          </a>
+          <a href="../village-monitoring/VillageMonitoring.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">location_on</span>
+            <span class="sidebar-label">Village Monitoring</span>
+          </a>
+          <a href="../asha-worker-monitoring/AshaWorkerMonitoring.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">groups</span>
+            <span class="sidebar-label">ASHA Workers</span>
+          </a>
+          <a href="../doctor-assignment/DoctorAssignment.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">stethoscope</span>
+            <span class="sidebar-label">Doctor Assignment</span>
+          </a>
+          <a href="../outbreak-response/OutbreakResponseCenter.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">warning</span>
+            <span class="sidebar-label">Outbreak Response</span>
+          </a>
+          <a href="../coverage-targets/CoverageAndTargets.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">track_changes</span>
+            <span class="sidebar-label">Coverage &amp; Targets</span>
+          </a>
+          <a href="../reports-analytics/ReportsAndAnalytics.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">bar_chart</span>
+            <span class="sidebar-label">Reports &amp; Analytics</span>
+          </a>
+          <a href="../user-management/UserManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">manage_accounts</span>
+            <span class="sidebar-label">User Management</span>
+          </a>
+          <a href="../broadcast-advisory/BroadcastAdvisory.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">campaign</span>
+            <span class="sidebar-label">Broadcast Advisory</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar Section -->
+      <div class="p-4 border-t border-border flex flex-col gap-1">
+        <a href="../notifications/Notifications.html" class="flex items-center justify-between gap-3 px-3 py-2 rounded text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined shrink-0" aria-hidden="true">notifications</span>
+            <span class="sidebar-label">Notifications</span>
+          </span>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-critical text-on-critical font-label text-label-sm tabular-nums">4</span>
+        </a>
+        <a href="../supervisor-profile/SupervisorProfile.html" class="flex items-center gap-3 px-3 py-2 rounded text-secondary-text hover:bg-surface-subtle hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined shrink-0" aria-hidden="true">settings</span>
+          <span class="sidebar-label">Settings</span>
+        </a>
+        <a href="../supervisor-profile/SupervisorProfile.html" class="mt-2 p-2.5 rounded-md bg-background border border-border flex items-center gap-3 hover:border-healthcare-green transition-colors">
+          <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0">MK</div>
+          <div class="sidebar-label min-w-0">
+            <div class="font-label text-label-md text-on-surface truncate">Meera Kulkarni</div>
+            <div class="font-body text-body-sm text-secondary-text truncate">Block Supervisor</div>
+          </div>
+        </a>
+        <button type="button" onclick="showToast(&#39;Session lock confirmed. Redirecting to sign-in.&#39;)" class="mt-1 flex items-center gap-3 px-3 py-2 rounded text-secondary-text hover:bg-critical-container hover:text-on-critical-container font-label text-label-lg transition-colors">
+          <span class="material-symbols-outlined shrink-0" aria-hidden="true">logout</span>
+          <span class="sidebar-label">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-surface border-b border-border px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-border text-on-surface hover:bg-surface-subtle">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+          <div>
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-label-sm text-secondary-text">
+              <span>SwasthSetu</span>
+              <span aria-hidden="true">/</span>
+              <span class="text-primary">Overview</span>
+            </nav>
+            <div class="flex items-center gap-2.5">
+              <h1 class="font-headline text-headline-md text-on-surface">Supervisor Overview</h1>
+              <span class="hidden sm:inline-block font-body text-body-sm text-secondary-text">· Block-level healthcare operations</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="relative hidden md:block w-56">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary-text" aria-hidden="true">search</span>
+            <input type="search" id="global-search" oninput="filterVillages()" placeholder="Search villages or PHC..." class="w-full pl-9 pr-3 py-1.5 rounded border border-border bg-background font-body text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-border bg-background font-label text-label-md text-on-surface">
+            <span class="material-symbols-outlined text-secondary-text" aria-hidden="true">calendar_today</span>
+            <span>Dec 9 – Dec 15, 2026</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-surface-subtle border border-border font-label text-label-sm text-on-surface-subtle">
+            <span class="material-symbols-outlined text-healthcare-green" aria-hidden="true">sync</span>
+            <span>Last data received: 10 mins ago</span>
+          </div>
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-subtle text-on-surface-subtle border border-border font-label text-label-sm">Demo Data</span>
+          <a href="../notifications/Notifications.html" aria-label="Notifications (4 unread)" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            <span class="absolute -top-1 -right-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-critical text-on-critical font-label text-label-sm tabular-nums">4</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-4 lg:p-page-margin flex flex-col gap-section max-w-[1440px] w-full mx-auto">
+        <!-- Welcome Banner -->
+        <section class="bg-surface border border-border rounded-md p-5 lg:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">Healthcare Operations Overview</h2>
+            <p class="font-body text-body-md text-secondary-text max-w-prose text-pretty">Monitor village coverage, field activity, healthcare alerts, and response progress across your block.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <div class="px-3.5 py-2 rounded bg-background border border-border">
+              <div class="font-label text-label-sm text-secondary-text">Active Block</div>
+              <div class="font-title text-title-md text-on-surface">Sitapur Block (3 PHCs)</div>
+            </div>
+            <div class="px-3.5 py-2 rounded bg-background border border-border">
+              <div class="font-label text-label-sm text-secondary-text">Reporting Period</div>
+              <div class="font-title text-title-md text-on-surface tabular-nums">Week 50 · Dec 2026</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6 KPI Cards -->
+        <section aria-label="Key Operational Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-gutter-lg items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-4 flex flex-col justify-between gap-2 h-full">
+            <div class="flex items-start justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">Total Villages</span>
+              <span class="w-8 h-8 rounded bg-primary-container text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined" aria-hidden="true">location_on</span></span>
+            </div>
+            <div data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">24</div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Villages under supervision</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-4 flex flex-col justify-between gap-2 h-full">
+            <div class="flex items-start justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">Active ASHA Workers</span>
+              <span class="w-8 h-8 rounded bg-primary-container text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined" aria-hidden="true">groups</span></span>
+            </div>
+            <div data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">86 / 92</div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Active field workers</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-4 flex flex-col justify-between gap-2 h-full">
+            <div class="flex items-start justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">Screenings This Week</span>
+              <span class="w-8 h-8 rounded bg-primary-container text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span></span>
+            </div>
+            <div data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">2,480</div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Health screening visits</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-4 flex flex-col justify-between gap-2 h-full">
+            <div class="flex items-start justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">High-Risk Patients</span>
+              <span class="w-8 h-8 rounded bg-warning-container text-warning flex items-center justify-center shrink-0"><span class="material-symbols-outlined" aria-hidden="true">monitor_heart</span></span>
+            </div>
+            <div data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">124</div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-warning">Awaiting follow-up</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-4 flex flex-col justify-between gap-2 h-full">
+            <div class="flex items-start justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">Active Response Alerts</span>
+              <span class="w-8 h-8 rounded bg-critical-container text-critical flex items-center justify-center shrink-0"><span class="material-symbols-outlined" aria-hidden="true">warning</span></span>
+            </div>
+            <div data-design-text-token="metric-lg" class="font-metric text-metric-lg text-critical tabular-nums">8</div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Operational response required</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-4 flex flex-col justify-between gap-2 h-full">
+            <div class="flex items-start justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">Village Coverage</span>
+              <span class="w-8 h-8 rounded bg-primary-container text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined" aria-hidden="true">bar_chart</span></span>
+            </div>
+            <div data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-surface tabular-nums">78%</div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Household screening coverage</p>
+          </article>
+        </section>
+
+        <!-- Village Health Status Table -->
+        <section class="bg-surface border border-border rounded-md overflow-hidden">
+          <div class="p-5 border-b border-border flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface">Village Health Status</h2>
+              <p class="font-body text-body-sm text-secondary-text mt-0.5">Sample village-level screening coverage, active alerts, and assigned PHC doctors.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input type="search" id="village-search" oninput="filterVillages()" placeholder="Search village..." class="px-3 py-1.5 rounded border border-border bg-background font-body text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-1 focus:ring-primary">
+              <select id="phc-filter" onchange="filterVillages()" aria-label="Filter by PHC" class="px-3 py-1.5 rounded border border-border bg-background font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                <option value>All PHCs</option>
+                <option value="PHC Sitapur">PHC Sitapur</option>
+                <option value="PHC Rampur">PHC Rampur</option>
+                <option value="PHC Devgaon">PHC Devgaon</option>
+              </select>
+              <select id="status-filter" onchange="filterVillages()" aria-label="Filter by status" class="px-3 py-1.5 rounded border border-border bg-background font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                <option value>All Statuses</option>
+                <option value="Normal">Normal</option>
+                <option value="Needs Attention">Needs Attention</option>
+                <option value="Critical">Critical</option>
+              </select>
+              <a href="../village-monitoring/VillageMonitoring.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary text-on-primary hover:bg-healthcare-green font-label text-label-md transition-colors">
+                <span>View All Villages</span>
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse" id="village-table">
+              <thead class="bg-background border-b border-border">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Village Name</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">PHC</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Assigned Doctor</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">ASHA</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase cursor-pointer hover:text-primary" onclick="sortTable(&#39;coverage&#39;)">
+                    <span class="inline-flex items-center gap-1">Coverage <span class="material-symbols-outlined" aria-hidden="true">swap_vert</span></span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Screenings</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase cursor-pointer hover:text-primary" onclick="sortTable(&#39;risk&#39;)">
+                    <span class="inline-flex items-center gap-1">High-Risk <span class="material-symbols-outlined" aria-hidden="true">swap_vert</span></span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Last Data</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Current Status</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border" id="village-tbody">
+                <tr class="hover:bg-background" data-village="Rampur Kalan" data-phc="PHC Sitapur" data-status="Critical" data-coverage="68" data-risk="19">
+                  <td class="px-4 py-3.5 font-body text-body-md font-medium text-on-surface">Rampur Kalan</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-secondary-text">PHC Sitapur</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">Dr. Arvind Verma</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">4</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">68%</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">312</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm font-semibold text-critical tabular-nums">19</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary-text">10m ago</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-critical-container text-on-critical-container font-label text-label-sm">
+                      <span class="material-symbols-outlined" aria-hidden="true">error</span> Critical
+                    </span>
+                    <div class="font-body text-body-sm text-secondary-text mt-1">Possible fever cluster requires verification</div>
+                  </td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../village-detail/VillageDetail.html" class="inline-flex items-center px-3 py-1.5 rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle font-label text-label-md">View Details</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-background" data-village="Bhimpur" data-phc="PHC Rampur" data-status="Needs Attention" data-coverage="61" data-risk="14">
+                  <td class="px-4 py-3.5 font-body text-body-md font-medium text-on-surface">Bhimpur</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-secondary-text">PHC Rampur</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">Dr. Priya Nair</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">3</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">61%</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">205</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm font-semibold text-warning tabular-nums">14</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary-text">35m ago</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                      <span class="material-symbols-outlined" aria-hidden="true">warning</span> Needs Attention
+                    </span>
+                    <div class="font-body text-body-sm text-secondary-text mt-1">Coverage below target</div>
+                  </td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../village-detail/VillageDetail.html" class="inline-flex items-center px-3 py-1.5 rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle font-label text-label-md">View Details</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-background" data-village="Devgaon" data-phc="PHC Devgaon" data-status="Normal" data-coverage="89" data-risk="6">
+                  <td class="px-4 py-3.5 font-body text-body-md font-medium text-on-surface">Devgaon</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-secondary-text">PHC Devgaon</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">Dr. Rajeshwar Rao</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">5</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">89%</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">418</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">6</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary-text">18m ago</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-normal-container text-on-normal-container font-label text-label-sm">
+                      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span> Normal
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../village-detail/VillageDetail.html" class="inline-flex items-center px-3 py-1.5 rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle font-label text-label-md">View Details</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-background" data-village="Lakhnapur" data-phc="PHC Sitapur" data-status="Critical" data-coverage="74" data-risk="16">
+                  <td class="px-4 py-3.5 font-body text-body-md font-medium text-on-surface">Lakhnapur</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-secondary-text">PHC Sitapur</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">Dr. Arvind Verma</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">4</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">74%</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">284</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm font-semibold text-critical tabular-nums">16</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary-text">22m ago</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-critical-container text-on-critical-container font-label text-label-sm">
+                      <span class="material-symbols-outlined" aria-hidden="true">error</span> Critical
+                    </span>
+                    <div class="font-body text-body-sm text-secondary-text mt-1">New critical referrals pending review</div>
+                  </td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../village-detail/VillageDetail.html" class="inline-flex items-center px-3 py-1.5 rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle font-label text-label-md">View Details</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-background" data-village="Kishanpur" data-phc="PHC Rampur" data-status="Normal" data-coverage="84" data-risk="5">
+                  <td class="px-4 py-3.5 font-body text-body-md font-medium text-on-surface">Kishanpur</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-secondary-text">PHC Rampur</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">Dr. Priya Nair</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">3</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">84%</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">264</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface tabular-nums">5</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary-text">42m ago</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-normal-container text-on-normal-container font-label text-label-sm">
+                      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span> Normal
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../village-detail/VillageDetail.html" class="inline-flex items-center px-3 py-1.5 rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle font-label text-label-md">View Details</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Bottom 2-Column Analytical & Operational Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-section">
+          <!-- ASHA Activity Overview Chart -->
+          <section class="lg:col-span-7 bg-surface border border-border rounded-md p-5 flex flex-col justify-between gap-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="font-headline text-headline-md text-on-surface">ASHA Activity Overview</h2>
+                <p class="font-body text-body-sm text-secondary-text mt-0.5">Weekly screening visits and active field workers (non-punitive operational view).</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
+                <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>
+                Screening activity increased this week
+              </span>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="grid grid-cols-7 gap-3 items-end h-52 pt-4 pb-2 border-b border-border">
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span class="font-mono text-mono-sm text-secondary-text tabular-nums">310</span>
+                <div class="w-full max-w-[36px] bg-healthcare-green rounded-t" style="height: 62%"></div>
+                <span class="font-label text-label-sm text-secondary-text">Mon</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span class="font-mono text-mono-sm text-secondary-text tabular-nums">348</span>
+                <div class="w-full max-w-[36px] bg-healthcare-green rounded-t" style="height: 70%"></div>
+                <span class="font-label text-label-sm text-secondary-text">Tue</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span class="font-mono text-mono-sm text-secondary-text tabular-nums">392</span>
+                <div class="w-full max-w-[36px] bg-healthcare-green rounded-t" style="height: 78%"></div>
+                <span class="font-label text-label-sm text-secondary-text">Wed</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span class="font-mono text-mono-sm text-secondary-text tabular-nums">285</span>
+                <div class="w-full max-w-[36px] bg-warning rounded-t" style="height: 57%"></div>
+                <span class="font-label text-label-sm text-secondary-text">Thu</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span class="font-mono text-mono-sm text-secondary-text tabular-nums">415</span>
+                <div class="w-full max-w-[36px] bg-healthcare-green rounded-t" style="height: 83%"></div>
+                <span class="font-label text-label-sm text-secondary-text">Fri</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span class="font-mono text-mono-sm text-secondary-text tabular-nums">440</span>
+                <div class="w-full max-w-[36px] bg-primary rounded-t" style="height: 88%"></div>
+                <span class="font-label text-label-sm text-secondary-text">Sat</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span class="font-mono text-mono-sm text-secondary-text tabular-nums">290</span>
+                <div class="w-full max-w-[36px] bg-surface-subtle border border-border rounded-t" style="height: 58%"></div>
+                <span class="font-label text-label-sm text-secondary-text">Sun</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 font-body text-body-sm text-secondary-text">
+              <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-healthcare-green"></span> Normal day</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span> Sync lag / low coverage day</span>
+              </div>
+              <span class="tabular-nums">86 / 92 ASHA workers active this week</span>
+            </div>
+          </section>
+
+          <!-- Recent Operational Activity -->
+          <section class="lg:col-span-5 bg-surface border border-border rounded-md p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-md text-on-surface">Recent Operational Activity</h2>
+              <span class="font-label text-label-sm text-secondary-text">Sample records</span>
+            </div>
+            <ul class="flex flex-col gap-3.5">
+              <li class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0 mt-0.5"><span class="material-symbols-outlined" aria-hidden="true">check</span></span>
+                <div class="min-w-0">
+                  <p class="font-body text-body-sm text-on-surface">Sunita Devi completed 14 household screenings</p>
+                  <p class="font-label text-label-sm text-secondary-text">Rampur Kalan · 10 mins ago</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-critical-container text-critical flex items-center justify-center shrink-0 mt-0.5"><span class="material-symbols-outlined" aria-hidden="true">priority_high</span></span>
+                <div class="min-w-0">
+                  <p class="font-body text-body-sm text-on-surface">Critical maternal referral synchronized for review</p>
+                  <p class="font-label text-label-sm text-secondary-text">Lakhnapur · 22 mins ago</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0 mt-0.5"><span class="material-symbols-outlined" aria-hidden="true">stethoscope</span></span>
+                <div class="min-w-0">
+                  <p class="font-body text-body-sm text-on-surface">Dr. Arvind Verma assigned to Rampur Kalan camp</p>
+                  <p class="font-label text-label-sm text-secondary-text">PHC Sitapur · 1 hr ago</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-surface-subtle text-on-surface-subtle flex items-center justify-center shrink-0 mt-0.5"><span class="material-symbols-outlined" aria-hidden="true">campaign</span></span>
+                <div class="min-w-0">
+                  <p class="font-body text-body-sm text-on-surface">Advisory sent: ORS distribution &amp; hydration check</p>
+                  <p class="font-label text-label-sm text-secondary-text">All Block ASHAs · 2 hrs ago</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-warning-container text-warning flex items-center justify-center shrink-0 mt-0.5"><span class="material-symbols-outlined" aria-hidden="true">sync_problem</span></span>
+                <div class="min-w-0">
+                  <p class="font-body text-body-sm text-on-surface">Kavita Sharma device has 12 records pending sync</p>
+                  <p class="font-label text-label-sm text-secondary-text">Bhimpur · 3 hrs ago</p>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- Healthcare Response Overview -->
+        <section class="bg-surface border border-border rounded-md overflow-hidden">
+          <div class="p-5 border-b border-border flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-headline text-headline-md text-on-surface">Healthcare Response Overview</h2>
+              <p class="font-body text-body-sm text-secondary-text mt-0.5">Active critical alerts, doctor assignment requests, and overdue response tasks.</p>
+            </div>
+            <a href="../outbreak-response/OutbreakResponseCenter.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:bg-healthcare-green font-label text-label-md transition-colors">
+              <span>View Response Center</span>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-background border-b border-border">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Village</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Issue</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Priority</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Assigned Owner</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Created</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Due Date</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-secondary-text uppercase">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr class="hover:bg-background">
+                  <td class="px-4 py-3.5 font-body text-body-md font-medium text-on-surface">Rampur Kalan</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">Fever cluster verification (7 reports)</td>
+                  <td class="px-4 py-3.5"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-critical-container text-on-critical-container font-label text-label-sm">Critical</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">Dr. Arvind Verma</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary-text">Dec 15, 08:30</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface">Dec 15, 17:00</td>
+                  <td class="px-4 py-3.5 font-label text-label-sm text-primary">In Progress</td>
+                </tr>
+                <tr class="hover:bg-background">
+                  <td class="px-4 py-3.5 font-body text-body-md font-medium text-on-surface">Lakhnapur</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">High-risk maternal referral follow-up</td>
+                  <td class="px-4 py-3.5"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">High</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">ANM Kavita Joshi</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary-text">Dec 14, 14:15</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-critical">Dec 15, 10:00 (Overdue)</td>
+                  <td class="px-4 py-3.5 font-label text-label-sm text-critical">Overdue</td>
+                </tr>
+                <tr class="hover:bg-background">
+                  <td class="px-4 py-3.5 font-body text-body-md font-medium text-on-surface">Bhimpur</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">Doctor assignment request for village camp</td>
+                  <td class="px-4 py-3.5"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-sm">Medium</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">PHC Rampur Desk</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary-text">Dec 14, 11:00</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface">Dec 16, 12:00</td>
+                  <td class="px-4 py-3.5 font-label text-label-sm text-secondary-text">Pending</td>
+                </tr>
+                <tr class="hover:bg-background">
+                  <td class="px-4 py-3.5 font-body text-body-md font-medium text-on-surface">Devgaon</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">Monthly maternal &amp; child health camp</td>
+                  <td class="px-4 py-3.5"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-normal-container text-on-normal-container font-label text-label-sm">Low</span></td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">Dr. Rajeshwar Rao</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-secondary-text">Dec 12, 09:00</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface">Dec 14, 16:00</td>
+                  <td class="px-4 py-3.5 font-label text-label-sm text-primary">Completed</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" hidden class="fixed bottom-5 right-5 z-50 bg-on-surface text-surface px-4 py-3 rounded-md shadow-lg flex items-center gap-2.5 font-body text-body-sm">
+    <span class="material-symbols-outlined text-healthcare-green" aria-hidden="true">check_circle</span>
+    <span id="toast-msg">Action completed</span>
+  </div>
+
+  <script>
+    function toggleMobileSidebar(open) {
+      var sidebar = document.getElementById('app-sidebar');
+      var scrim = document.getElementById('sidebar-scrim');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        scrim.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        scrim.classList.add('hidden');
+      }
+    }
+
+    function toggleDesktopSidebar() {
+      var sidebar = document.getElementById('app-sidebar');
+      var labels = sidebar.querySelectorAll('.sidebar-label');
+      var isCollapsed = sidebar.classList.contains('w-20');
+      if (isCollapsed) {
+        sidebar.classList.remove('w-20');
+        sidebar.classList.add('w-64');
+        labels.forEach(function(el) { el.classList.remove('hidden'); });
+      } else {
+        sidebar.classList.remove('w-64');
+        sidebar.classList.add('w-20');
+        labels.forEach(function(el) { el.classList.add('hidden'); });
+      }
+    }
+
+    function filterVillages() {
+      var q = (document.getElementById('village-search').value || document.getElementById('global-search').value || '').toLowerCase();
+      var phc = document.getElementById('phc-filter').value;
+      var status = document.getElementById('status-filter').value;
+      var rows = document.querySelectorAll('#village-tbody tr');
+      rows.forEach(function(row) {
+        var name = row.getAttribute('data-village').toLowerCase();
+        var rPhc = row.getAttribute('data-phc');
+        var rStatus = row.getAttribute('data-status');
+        var match = name.indexOf(q) !== -1 && (!phc || rPhc === phc) && (!status || rStatus === status);
+        row.style.display = match ? '' : 'none';
+      });
+    }
+
+    var sortAsc = false;
+    function sortTable(key) {
+      var tbody = document.getElementById('village-tbody');
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+      sortAsc = !sortAsc;
+      rows.sort(function(a, b) {
+        var va = parseInt(a.getAttribute('data-' + key), 10);
+        var vb = parseInt(b.getAttribute('data-' + key), 10);
+        return sortAsc ? va - vb : vb - va;
+      });
+      rows.forEach(function(r) { tbody.appendChild(r); });
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.hidden = false;
+      setTimeout(function() { t.hidden = true; }, 3000);
+    }
+  </script>
+
+
+</body></html>
