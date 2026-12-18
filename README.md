@@ -1,97 +1,56 @@
-# SwasthSetu
+# SwasthSetu — Rural Healthcare Screening & Coordination Platform
 
-Rural healthcare screening, early-risk identification, and care-coordination platform connecting ASHA workers, PHC doctors, and supervisors.
+SwasthSetu is an offline-first rural community healthcare **screening, early-risk triage, and care-coordination** platform built for ASHA field workers, PHC Medical Officers (Doctors), and Block Supervisors.
 
-> **Important Scope Notice:** SwasthSetu is a screening and care-coordination tool, **not** a diagnostic or prescription system. Clinical decisions belong to qualified medical professionals.
-
----
-
-## Current Status: Phase 1 — Authentication, RBAC & Shared Shell
-
-Implemented:
-- **Phase 0 (Foundation):** Next.js 15 (App Router), React 19, TypeScript (`strict: true`), Tailwind CSS v4, ESLint, Prettier, design tokens, reusable accessible UI primitives (`apps/web/src/components/ui/`), and responsive shell (`apps/web/src/components/layout/`). UI foundation kit remains inspectable at `/ui-foundation`.
-- **Phase 1 (Auth, RBAC & Role Shells):**
-  - Common `/login` page with client/server validation, loading/error states, and clearly marked **development-only** synthetic demo credential helpers.
-  - Isolated `MockAuthService` (`apps/web/src/services/mock/mockAuthService.ts`) behind `AuthService` interface (`apps/web/src/services/authService.ts`). **Not production security.**
-  - Signed HTTP-only cookie session (`apps/web/src/lib/session.ts` + `/api/auth/login`, `/api/auth/logout`, `/api/auth/session`, `/api/auth/notifications`). No tokens stored in `localStorage`.
-  - Centralized RBAC permissions & route guards (`apps/web/src/features/auth/permissions.ts`, `apps/web/src/middleware.ts`, and server-side layout checks in `/doctor/layout.tsx` & `/supervisor/layout.tsx`).
-  - Distinct **Doctor** (`/doctor`, `/doctor/notifications`, `/doctor/profile`) and **Supervisor** (`/supervisor`, `/supervisor/notifications`, `/supervisor/profile`) navigation shells, profile menu, notification bell/feed, logout, and explicit **Access Denied** view when crossing role boundaries.
-
-**Upcoming Phases (not yet implemented):**
-- **Phase 2:** Doctor dashboard, triage queue, patient clinical profile, referral workflow, doctor advice, maternal/child watchlist, and mock outbreak insights.
-- **Phase 3:** Supervisor dashboard, village status grid, ASHA sync monitoring, doctor camp assignment, exceptional individual visit workflow, tasks, and broadcast advisories.
-- **Phase 4:** Global scoped search, filters, responsive/accessibility polish, and full workflow tests.
-- **Phase 5:** Typed API contracts & Node.js + Express + PostgreSQL integration.
-- **Phase 6:** FastAPI + Gemini aggregate reporting with strict PII/small-cell privacy gate.
+> **Important Scope Notice:** SwasthSetu is a screening and referral-support platform — **not a diagnostic system**. It does not independently diagnose medical conditions or prescribe treatments. All clinical rule thresholds ship in `DRAFT` / `REFERENCE_ONLY` status and require qualified Medical Officer review before live clinical activation.
 
 ---
 
-## Development-Only Demo Credentials
+## Organized Workspace Architecture
 
-> **Warning:** These synthetic accounts exist solely for local Phase 1–4 development and testing. Never use these in production.
+### `app/` (ASHA Mobile Application Stack)
+- **[app/frontend/](file:///C:/Users/Slok%20Nilesh%20Gohil/OneDrive/Desktop/Projects/Intership/SwathyaSetu/app/frontend)** — Kotlin / Jetpack Compose Android offline-first application with local `AgeAwareRiskEngine.kt`, `SwasthSetuDbHelper.kt`, and `/api/v1/*` backend sync transport (`SyncEngine.kt`).
+- **[app/backend/](file:///C:/Users/Slok%20Nilesh%20Gohil/OneDrive/Desktop/Projects/Intership/SwathyaSetu/app/backend)** — Node.js + Express + TypeScript modular monolith (`/api/v1/*`) serving Mobile Auth, Bootstrap, Idempotent Batch Sync, Priority Alert Outbox (`/api/v1/alerts/priority`), Clinical Rule Governance, Web Portal APIs, and AI Bridge. Connects to Supabase PostgreSQL (`database/.env`), Upstash Redis TLS (`RespRedisDriver`), and Python AI Analyzer.
+- **[app/rule-engine/](file:///C:/Users/Slok%20Nilesh%20Gohil/OneDrive/Desktop/Projects/Intership/SwathyaSetu/app/rule-engine)** — Shared deterministic, age-in-days & activity/heat-aware screening triage engine (`GREEN | AMBER | ORANGE | RED`) with SHA-256 governance checksums and template explanations.
+- **[app/local-database/](file:///C:/Users/Slok%20Nilesh%20Gohil/OneDrive/Desktop/Projects/Intership/SwathyaSetu/app/local-database)** — Canonical SQLite offline schema reference ([sqlite-schema.sql](file:///C:/Users/Slok%20Nilesh%20Gohil/OneDrive/Desktop/Projects/Intership/SwathyaSetu/app/local-database/sqlite-schema.sql)) and link to the runtime SQLite helper inside `app/frontend/`.
+- **[app/design/](file:///C:/Users/Slok%20Nilesh%20Gohil/OneDrive/Desktop/Projects/Intership/SwathyaSetu/app/design)** — Stitch mobile screen reference designs.
 
-| Role | Email / Username | Password | Landing Route |
-| --- | --- | --- | --- |
-| `DOCTOR` | `doctor@swasthsetu.demo` / `dr.meera` | `DemoDoctor#2026` | `/doctor` |
-| `SUPERVISOR` | `supervisor@swasthsetu.demo` / `sup.rajesh` | `DemoSupervisor#2026` | `/supervisor` |
+### `website/` (Doctor & Supervisor Web Platform Stack)
+- **[website/frontend/](file:///C:/Users/Slok%20Nilesh%20Gohil/OneDrive/Desktop/Projects/Intership/SwathyaSetu/website/frontend)** — Next.js 15 + React 19 + TypeScript + Tailwind CSS Doctor & Supervisor portals, role-scoped global search, BFF proxy (`/api/portal/*`), and AI cluster/report actions.
+- **[website/backend/](file:///C:/Users/Slok%20Nilesh%20Gohil/OneDrive/Desktop/Projects/Intership/SwathyaSetu/website/backend)** — Thin Website Backend entrypoint delegating cleanly to the shared modular monolith (`app/backend/`) without duplicating business logic or RBAC boundaries.
+- **[website/ai-analyzer/](file:///C:/Users/Slok%20Nilesh%20Gohil/OneDrive/Desktop/Projects/Intership/SwathyaSetu/website/ai-analyzer)** — Python 3.14 + FastAPI aggregate-only AI Cluster Analyzer (`/api/v1/ai/analyze-cluster`) and Executive Report Maker (`/api/v1/ai/generate-report`) with strict PII allowlist/denylist validation, `<5` small-cell suppression, and non-blocking Gemini fallback.
+- **[website/design/](file:///C:/Users/Slok%20Nilesh%20Gohil/OneDrive/Desktop/Projects/Intership/SwathyaSetu/website/design)** — Doctor & Supervisor UI design references.
 
-Users cannot choose a role on `/login`; the authenticated account determines the assigned role and workspace. Attempting to navigate to `/supervisor` as a `DOCTOR` (or `/doctor` as a `SUPERVISOR`) triggers the server-enforced **Access Denied** screen.
+### `database/` & `docs/` (Shared Authoritative Infrastructure)
+- **[database/](file:///C:/Users/Slok%20Nilesh%20Gohil/OneDrive/Desktop/Projects/Intership/SwathyaSetu/database)** — Supabase PostgreSQL migrations (`0001`–`0015`, 67 tables, strict RLS, `priority_alert_outbox`), `@swasthsetu/data-layer`, `RespRedisDriver` (`rediss://`), backup/restore scripts, and live verification tools.
 
 ---
 
-## Folder Structure
+## Quick Verification Commands
 
-```text
-SwathyaSetu/
-├── apps/
-│   └── web/
-│       ├── src/
-│       ├── tests/
-│       ├── package.json
-│       ├── tsconfig.json
-│       ├── next.config.ts
-│       ├── eslint.config.mjs
-│       └── .env.example
-├── docs/
-│   ├── SWASTHSETU_MASTER_CONTEXT.md
-│   ├── agent.md
-│   ├── design.md
-│   ├── phases.md
-│   └── rules.md
-├── .gitignore
-├── package.json
-└── README.md
+```powershell
+# 1. Database migration structure check
+node database/scripts/validate-migrations.mjs
+
+# 2. App rule engine & clinical governance audit
+npm --prefix app/rule-engine run typecheck; if ($LASTEXITCODE -eq 0) { npm --prefix app/rule-engine run lint }; if ($LASTEXITCODE -eq 0) { npm --prefix app/rule-engine run validate:clinical }; if ($LASTEXITCODE -eq 0) { npm --prefix app/rule-engine run test }
+
+# 3. Database data-layer + Redis driver
+npm --prefix database/data-layer run typecheck; if ($LASTEXITCODE -eq 0) { npm --prefix database/data-layer run build }; if ($LASTEXITCODE -eq 0) { npm --prefix database/data-layer run test }
+
+# 4. Unified backend (App + Website API)
+npm --prefix app/backend run typecheck; if ($LASTEXITCODE -eq 0) { npm --prefix app/backend run build }; if ($LASTEXITCODE -eq 0) { npm --prefix app/backend run test }
+npm --prefix website/backend test
+
+# 5. Website frontend (reproducible offline production build)
+npm --prefix website/frontend run typecheck; if ($LASTEXITCODE -eq 0) { npm --prefix website/frontend run lint }; if ($LASTEXITCODE -eq 0) { npm --prefix website/frontend run test }; if ($LASTEXITCODE -eq 0) { npm --prefix website/frontend run build }
+
+# 6. Website Python FastAPI AI analyzer & report maker
+py -m unittest discover -s website/ai-analyzer/tests -v
+
+# 7. Android app unit tests, lint, and debug APK
+Push-Location app/frontend; .\gradlew.bat testDebugUnitTest lintDebug assembleDebug --no-daemon; Pop-Location
+
+# 8. Live full-stack Doctor & Supervisor API workflow check (with :3000, :4000, :8001 running)
+node database/scripts/verify-live-portal-workflows.mjs
 ```
-
----
-
-## Local Setup & Commands
-
-```bash
-# 1. Copy environment template (PowerShell)
-Copy-Item apps\web\.env.example apps\web\.env.local
-
-# 2. Install dependencies
-npm run install:web
-
-# 3. Run development server
-npm run dev
-
-# 4. Run verification checks
-npm run typecheck
-npm run lint
-npm test
-npm run build
-```
-
-Open [http://localhost:3000](http://localhost:3000) (redirects to `/login`).
-
----
-
-## Privacy, Security & Clinical Rules
-
-- **No invented clinical thresholds:** UI code must never hardcode unapproved medical thresholds.
-- **No real patient data:** Only fictional synthetic data may be used during development/demos.
-- **No `localStorage` tokens:** Auth uses HTTP-only HMAC-signed cookies verified on the server.
-- **No browser-side AI keys:** Gemini integration will reside solely behind a server-side FastAPI privacy gate in Phase 6.
-- **RBAC boundary:** Frontend guards improve UX only; backend authorization enforces role and PHC/village scope in Phase 5+.

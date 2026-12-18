@@ -1,0 +1,29 @@
+{
+  "name": "@swasthsetu/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SwasthSetu Node.js + Express + TypeScript modular monolith backend for Web (Doctor/Supervisor) and Android (ASHA)",
+  "main": "dist/src/server.js",
+  "scripts": {
+    "dev": "tsc -p tsconfig.json --watch",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/tests/*.test.js"
+  },
+  "dependencies": {
+    "@swasthsetu/data-layer": "file:../../database/data-layer",
+    "@swasthsetu/rule-engine": "file:../rule-engine",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "helmet": "^8.1.0"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.8",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.15.29",
+    "typescript": "^5.8.3"
+  }
+}

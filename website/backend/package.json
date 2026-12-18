@@ -1,0 +1,13 @@
+{
+  "name": "@swasthsetu/website-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Website backend launcher delegating cleanly to the shared SwasthSetu modular monolith (@swasthsetu/backend) without code duplication",
+  "scripts": {
+    "build": "npm --prefix ../../app/backend run build",
+    "start": "node server.js",
+    "dev": "npm --prefix ../../app/backend run dev",
+    "typecheck": "npm --prefix ../../app/backend run typecheck",
+    "test": "npm --prefix ../../app/backend test"
+  }
+}

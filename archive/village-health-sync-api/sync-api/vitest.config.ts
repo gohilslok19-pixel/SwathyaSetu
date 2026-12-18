@@ -1,0 +1,14 @@
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    environment: 'node',
+    include: ['tests/**/*.test.ts'],
+    globals: false,
+    pool: 'forks',
+    fileParallelism: false,
+    testTimeout: 20000,
+    hookTimeout: 20000,
+    reporters: ['default'],
+  },
+});

@@ -1,0 +1,22 @@
+{
+  "name": "@swasthsetu/rule-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Age-aware, pregnancy-aware, and activity-aware deterministic clinical screening rule engine for SwasthSetu",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "validate:clinical": "node scripts/validate-clinical-rules.mjs",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/tests/*.test.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.28.0",
+    "@types/node": "^22.15.29",
+    "eslint": "^9.28.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.34.0"
+  }
+}

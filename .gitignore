@@ -6,8 +6,11 @@ node_modules/
 # Next.js & build outputs
 .next/
 .test-dist/
+dist/
 out/
 build/
+__pycache__/
+*.pyc
 next-env.d.ts
 
 # Environment variables (never commit real secrets)
@@ -21,3 +24,12 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+
+# Local database backups & pg_dump artifacts (never commit)
+database/backups/
+*.dump
+*.dump.sha256
+
+# Local APK distribution copies
+website/frontend/public/downloads/*.apk
+app/frontend/SwasthSetu-ASHA-debug.apk

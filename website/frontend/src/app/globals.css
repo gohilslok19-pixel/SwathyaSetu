@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+:root {
+  /* Surface & Canvas */
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Text */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Brand: Clinical Navy & Medical Teal */
+  --brand-navy: #0f2942;
+  --brand-navy-hover: #163a5c;
+  --brand-navy-subtle: #eff4f9;
+  --brand-teal: #0f766e;
+  --brand-teal-hover: #0d9488;
+  --brand-teal-subtle: #f0fdfa;
+
+  /* Semantic Risk States (restrained, high-contrast) */
+  --risk-normal-bg: #ecfdf5;
+  --risk-normal-border: #a7f3d0;
+  --risk-normal-text: #166534;
+
+  --risk-warning-bg: #fffbeb;
+  --risk-warning-border: #fde68a;
+  --risk-warning-text: #92400e;
+
+  --risk-critical-bg: #fef2f2;
+  --risk-critical-border: #fecaca;
+  --risk-critical-text: #991b1b;
+
+  --status-info-bg: #eff6ff;
+  --status-info-border: #bfdbfe;
+  --status-info-text: #1e40af;
+
+  /* Focus ring */
+  --focus-ring: #0d9488;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-muted: var(--bg-surface-muted);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+
+  --color-navy: var(--brand-navy);
+  --color-navy-hover: var(--brand-navy-hover);
+  --color-navy-subtle: var(--brand-navy-subtle);
+
+  --color-teal: var(--brand-teal);
+  --color-teal-hover: var(--brand-teal-hover);
+  --color-teal-subtle: var(--brand-teal-subtle);
+
+  --color-risk-normal-bg: var(--risk-normal-bg);
+  --color-risk-normal-border: var(--risk-normal-border);
+  --color-risk-normal-text: var(--risk-normal-text);
+
+  --color-risk-warning-bg: var(--risk-warning-bg);
+  --color-risk-warning-border: var(--risk-warning-border);
+  --color-risk-warning-text: var(--risk-warning-text);
+
+  --color-risk-critical-bg: var(--risk-critical-bg);
+  --color-risk-critical-border: var(--risk-critical-border);
+  --color-risk-critical-text: var(--risk-critical-text);
+
+  --color-info-bg: var(--status-info-bg);
+  --color-info-border: var(--status-info-border);
+  --color-info-text: var(--status-info-text);
+
+  --font-sans: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible keyboard focus indicator */
+*:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Water-drop & frosted glass sidebar toggle animations */
+@keyframes waterDropMorph {
+  0% {
+    transform: scale(1);
+    border-radius: 9999px;
+  }
+  20% {
+    transform: scale(1.18, 0.84);
+    border-radius: 56% 44% 52% 48% / 44% 54% 46% 56%;
+  }
+  45% {
+    transform: scale(0.88, 1.15);
+    border-radius: 44% 56% 46% 54% / 58% 42% 58% 42%;
+  }
+  70% {
+    transform: scale(1.07, 0.94);
+    border-radius: 52% 48% 54% 46% / 48% 52% 48% 52%;
+  }
+  85% {
+    transform: scale(0.98, 1.03);
+    border-radius: 9999px;
+  }
+  100% {
+    transform: scale(1);
+    border-radius: 9999px;
+  }
+}
+
+@keyframes waterDropRipple {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.45);
+    opacity: 0;
+  }
+}
+
+@keyframes waterDropSheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(160%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.animate-water-drop {
+  animation: waterDropMorph 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-water-ripple {
+  animation: waterDropRipple 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-water-ripple-delay {
+  animation: waterDropRipple 780ms 120ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-water-sheen {
+  animation: waterDropSheen 620ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-water-drop,
+  .animate-water-ripple,
+  .animate-water-ripple-delay,
+  .animate-water-sheen {
+    animation: none !important;
+  }
+}
