@@ -98,9 +98,9 @@ export function loadBackendConfig(
     ),
     rateLimitMaxRequests: parseIntBounded(
       env.RATE_LIMIT_MAX_REQUESTS,
-      120,
+      1200,
       5,
-      5000,
+      10000,
       "RATE_LIMIT_MAX_REQUESTS"
     ),
   };

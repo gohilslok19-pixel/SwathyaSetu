@@ -41,7 +41,7 @@ interface ApiEnvelope<T> {
  */
 export class HttpPortalService implements PortalService {
   readonly mode = "api" as const;
-  private readonly fetchFn: typeof fetch;
+  private readonly customFetch?: typeof fetch;
   private readonly responseCache = new Map<string, { value: unknown; expiresAt: number }>();
   private readonly inFlightGets = new Map<string, Promise<unknown>>();
   private readonly cacheTtlMs = 20_000;
@@ -50,7 +50,7 @@ export class HttpPortalService implements PortalService {
     private readonly baseUrl: string,
     fetchImpl?: typeof fetch
   ) {
-    this.fetchFn = fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
+    this.customFetch = fetchImpl;
   }
 
   clearCache(): void {
@@ -80,16 +80,18 @@ export class HttpPortalService implements PortalService {
       }
     }
 
-    const doFetch = this.fetchFn;
     const execute = async (): Promise<T> => {
-      const res = await doFetch(url, {
+      const reqInit: RequestInit = {
         ...init,
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
           ...(init?.headers ?? {}),
         },
-      });
+      };
+      const res = this.customFetch
+        ? await this.customFetch(url, reqInit)
+        : await globalThis.fetch(url, reqInit);
 
       const json = (await res.json().catch(() => null)) as ApiEnvelope<T> | null;
       if (!res.ok || !json?.ok || json.data === undefined) {

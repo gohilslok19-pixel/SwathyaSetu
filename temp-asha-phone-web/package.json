@@ -1,0 +1,24 @@
+{
+  "name": "swasthsetu-asha-phone-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Temporary standalone web phone wrapper replicating the SwasthSetu ASHA Android app for localhost video demo & testing on port 3001",
+  "scripts": {
+    "dev": "vite --port 3001 --host 0.0.0.0",
+    "build": "tsc -b && node build.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.2",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

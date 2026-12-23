@@ -1,0 +1,54 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "swasthsetu-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-05-05",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "swasthsetu-web"
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "swasthsetu-web-staging",
+      "vars": {
+        "NEXT_PUBLIC_DATA_MODE": "api",
+        "NEXT_PUBLIC_APP_ENV": "staging",
+        "NEXT_PUBLIC_APP_URL": "https://staging.swasthsetu.example.org",
+        "BACKEND_API_URL": "https://api-staging.swasthsetu.example.org",
+        "ENABLE_DEV_DEMO_AUTH": "false"
+      },
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "REPLACE_WITH_STAGING_HYPERDRIVE_ID"
+        }
+      ]
+    },
+    "production": {
+      "name": "swasthsetu-web-prod",
+      "vars": {
+        "NEXT_PUBLIC_DATA_MODE": "api",
+        "NEXT_PUBLIC_APP_ENV": "production",
+        "NEXT_PUBLIC_APP_URL": "https://swasthsetu.example.org",
+        "BACKEND_API_URL": "https://api.swasthsetu.example.org",
+        "ENABLE_DEV_DEMO_AUTH": "false"
+      },
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "REPLACE_WITH_PRODUCTION_HYPERDRIVE_ID"
+        }
+      ]
+    }
+  }
+}

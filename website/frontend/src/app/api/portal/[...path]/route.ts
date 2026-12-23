@@ -41,14 +41,17 @@ async function proxyToBackend(
   const rawBody = hasBody ? await request.text() : undefined;
 
   try {
+    const fwdFor = request.headers.get("x-forwarded-for");
     const upstream = await fetch(targetUrl, {
       method,
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${backendToken}`,
+        ...(fwdFor ? { "X-Forwarded-For": fwdFor } : {}),
       },
       body: hasBody && rawBody ? rawBody : undefined,
       cache: "no-store",
+      signal: AbortSignal.timeout(25_000),
     });
 
     const text = await upstream.text();

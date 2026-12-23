@@ -7,7 +7,7 @@ function startServer(): void {
   const container = createBackendContainer();
   const app = createApp(container);
 
-  const server = app.listen(container.config.port, () => {
+  const server = app.listen(container.config.port, "0.0.0.0", () => {
     process.stdout.write(
       JSON.stringify({
         level: "info",
@@ -18,6 +18,11 @@ function startServer(): void {
       }) + "\n"
     );
   });
+
+  // Prevent 502 races behind ngrok/Cloudflare/Next proxies and support concurrent keep-alive traffic
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
+  server.requestTimeout = 30_000;
 
   const shutdown = async (signal: string) => {
     process.stdout.write(

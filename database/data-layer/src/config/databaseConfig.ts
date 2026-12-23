@@ -77,25 +77,25 @@ export function loadDatabaseConfig(
   }
 
   const appEnv = parseAppEnv(env.APP_ENV ?? env.NODE_ENV);
-  const poolMax = parsePositiveInt(env.DB_POOL_MAX, 10, 1, 50, "DB_POOL_MAX");
-  const poolMin = parsePositiveInt(env.DB_POOL_MIN, 0, 0, poolMax, "DB_POOL_MIN");
+  const poolMax = parsePositiveInt(env.DB_POOL_MAX, 25, 1, 50, "DB_POOL_MAX");
+  const poolMin = parsePositiveInt(env.DB_POOL_MIN, 2, 0, poolMax, "DB_POOL_MIN");
   const connectionTimeoutMillis = parsePositiveInt(
     env.DB_CONNECT_TIMEOUT_MS,
-    5000,
+    15000,
     500,
     30000,
     "DB_CONNECT_TIMEOUT_MS"
   );
   const idleTimeoutMillis = parsePositiveInt(
     env.DB_IDLE_TIMEOUT_MS,
-    30000,
+    60000,
     1000,
     300000,
     "DB_IDLE_TIMEOUT_MS"
   );
   const statementTimeoutMs = parsePositiveInt(
     env.DB_STATEMENT_TIMEOUT_MS,
-    10000,
+    20000,
     500,
     60000,
     "DB_STATEMENT_TIMEOUT_MS"

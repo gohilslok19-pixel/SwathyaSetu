@@ -80,11 +80,17 @@ export function TriageQueueView({
     };
   }, []);
 
-  const loadData = React.useCallback(async () => {
-    setLoading(true);
+  const loadData = React.useCallback(async (forceFresh = false) => {
+    if (!forceFresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
-      const rows = await getPortalService().listTriageQueue({
+      const service = getPortalService();
+      if (forceFresh) {
+        service.clearCache?.();
+      }
+      const rows = await service.listTriageQueue({
         search: debouncedSearch.trim() || undefined,
         riskLevel,
         category,
@@ -102,7 +108,13 @@ export function TriageQueueView({
   }, [debouncedSearch, riskLevel, category, villageId, referralStatus, dateFrom, dateTo]);
 
   React.useEffect(() => {
-    void loadData();
+    void loadData(false);
+    const service = getPortalService();
+    if (service.mode !== "api") return;
+    const intervalId = window.setInterval(() => {
+      void loadData(true);
+    }, 5_000);
+    return () => window.clearInterval(intervalId);
   }, [loadData]);
 
   const columns: DataTableColumn<PortalPatientSummary>[] = [

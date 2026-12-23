@@ -37,11 +37,17 @@ export function SupervisorOverviewView() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
-  const loadData = React.useCallback(async () => {
-    setLoading(true);
+  const loadData = React.useCallback(async (forceFresh = false) => {
+    if (!forceFresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
-      const overview = await getPortalService().getSupervisorOverview();
+      const service = getPortalService();
+      if (forceFresh) {
+        service.clearCache?.();
+      }
+      const overview = await service.getSupervisorOverview();
       setData(overview);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load supervisor overview.");
@@ -51,7 +57,13 @@ export function SupervisorOverviewView() {
   }, []);
 
   React.useEffect(() => {
-    void loadData();
+    void loadData(false);
+    const service = getPortalService();
+    if (service.mode !== "api") return;
+    const intervalId = window.setInterval(() => {
+      void loadData(true);
+    }, 5_000);
+    return () => window.clearInterval(intervalId);
   }, [loadData]);
 
   if (loading) {
@@ -74,7 +86,7 @@ export function SupervisorOverviewView() {
         title="Unable to load block supervisor overview"
         description={error ?? "Unexpected error."}
         action={
-          <Button variant="secondary" size="sm" onClick={() => void loadData()}>
+          <Button variant="secondary" size="sm" onClick={() => void loadData(true)}>
             <RefreshCw className="h-3.5 w-3.5" />
             Retry
           </Button>
@@ -107,7 +119,7 @@ export function SupervisorOverviewView() {
             Response Tasks
             <ArrowRight className="h-4 w-4" />
           </Link>
-          <Button variant="outline" size="sm" onClick={() => void loadData()}>
+          <Button variant="outline" size="sm" onClick={() => void loadData(true)}>
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
           </Button>

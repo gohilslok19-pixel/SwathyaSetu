@@ -43,7 +43,7 @@ class SwasthSetuDbHelper(context: Context) :
         locked_until_ms INTEGER NOT NULL DEFAULT 0,
         last_active_ms INTEGER NOT NULL DEFAULT 0,
         language_code TEXT NOT NULL DEFAULT 'en',
-        data_source_mode TEXT NOT NULL DEFAULT 'MOCK',
+        data_source_mode TEXT NOT NULL DEFAULT 'API',
         sync_api_url TEXT NOT NULL DEFAULT 'http://10.0.2.2:4000',
         simulate_sync_failure INTEGER NOT NULL DEFAULT 0,
         voice_input_enabled INTEGER NOT NULL DEFAULT 1,
@@ -308,10 +308,29 @@ class SwasthSetuDbHelper(context: Context) :
       runCatching { db.execSQL("ALTER TABLE families ADD COLUMN photo_path TEXT") }
       runCatching { db.execSQL("ALTER TABLE patients ADD COLUMN photo_path TEXT") }
     }
+    if (oldVersion < 5) {
+      runCatching {
+        db.execSQL(
+          "UPDATE users SET worker_code = 'ASHA-DEMO-01', email = 'asha.kavita@swasthsetu.demo', full_name = 'Kavita Demo Worker', village_id = '00000000-0000-4000-9000-000000000020', village_name = 'Devpur Demo Village', phc_name = 'PHC Devpur Demo' WHERE id = '00000000-0000-4000-8000-000000000301'"
+        )
+        db.execSQL(
+          "UPDATE auth_state SET device_id = '22222222-2222-4222-8222-222222222600', data_source_mode = 'API' WHERE id = 1"
+        )
+        db.execSQL(
+          "UPDATE families SET village_id = '00000000-0000-4000-9000-000000000020', village_name = 'Devpur Demo Village' WHERE village_id = 'vil-rampur' OR village_id LIKE 'vil-%'"
+        )
+        db.execSQL(
+          "UPDATE patients SET village_id = '00000000-0000-4000-9000-000000000020', village_name = 'Devpur Demo Village', asha_name = 'Kavita Demo Worker' WHERE village_id = 'vil-rampur' OR village_id LIKE 'vil-%'"
+        )
+        db.execSQL(
+          "UPDATE visits SET village_id = '00000000-0000-4000-9000-000000000020', device_id = '22222222-2222-4222-8222-222222222600' WHERE village_id = 'vil-rampur' OR village_id LIKE 'vil-%'"
+        )
+      }
+    }
   }
 
   companion object {
     const val DB_NAME = "swasthsetu_offline.db"
-    const val DB_VERSION = 4
+    const val DB_VERSION = 5
   }
 }

@@ -217,7 +217,7 @@ fun LoginScreen(
   onCompletePinSetup: (String) -> Boolean,
   onEnteredApp: () -> Unit,
 ) {
-  var workerId by remember { mutableStateOf("ASHA-UP-4082") }
+  var workerId by remember { mutableStateOf("asha.kavita@swasthsetu.demo") }
   var password by remember { mutableStateOf("DemoAsha#2026") }
   var showPassword by remember { mutableStateOf(false) }
   var errorMsg by remember { mutableStateOf<String?>(null) }
@@ -309,7 +309,7 @@ fun LoginScreen(
           onValueChange = { workerId = it; errorMsg = null },
           singleLine = true,
           leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null, tint = TextSecondary) },
-          placeholder = { Text("ASHA-UP-4082") },
+          placeholder = { Text("asha.kavita@swasthsetu.demo") },
           shape = RoundedCornerShape(14.dp),
           colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = SurfaceBg,
@@ -358,7 +358,7 @@ fun LoginScreen(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         TextButton(onClick = {
-          workerId = "ASHA-UP-4082"
+          workerId = "asha.kavita@swasthsetu.demo"
           password = "DemoAsha#2026"
           errorMsg = null
         }) {

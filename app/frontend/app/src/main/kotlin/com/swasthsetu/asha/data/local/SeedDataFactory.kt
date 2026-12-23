@@ -40,13 +40,13 @@ object SeedDataFactory {
       null,
       ContentValues().apply {
         put("id", DEMO_USER_ID)
-        put("worker_code", "ASHA-UP-4082")
-        put("email", "meena.asha@swasthsetu.demo")
-        put("full_name", "Meena Kumari")
+        put("worker_code", "ASHA-DEMO-01")
+        put("email", "asha.kavita@swasthsetu.demo")
+        put("full_name", "Kavita Demo Worker")
         put("role", "ASHA")
-        put("village_id", "vil-rampur")
-        put("village_name", "Rampur")
-        put("phc_name", "PHC Mohanlalganj")
+        put("village_id", "00000000-0000-4000-9000-000000000020")
+        put("village_name", "Devpur Demo Village")
+        put("phc_name", "PHC Devpur Demo")
         put("phc_phone", "+91 522 284 1902")
         put("is_demo_user", 1)
       },
@@ -58,7 +58,7 @@ object SeedDataFactory {
       ContentValues().apply {
         put("id", 1)
         putNull("active_user_id")
-        put("device_id", "android-${UUID.randomUUID().toString().take(8)}")
+        put("device_id", "22222222-2222-4222-8222-222222222600")
         putNull("session_token")
         putNull("pin_salt")
         putNull("pin_hash")
@@ -66,7 +66,7 @@ object SeedDataFactory {
         put("locked_until_ms", 0L)
         put("last_active_ms", 0L)
         put("language_code", "en")
-        put("data_source_mode", "MOCK")
+        put("data_source_mode", "API")
         put("sync_api_url", "http://10.0.2.2:4000")
         put("simulate_sync_failure", 0)
         put("voice_input_enabled", 1)
@@ -79,8 +79,8 @@ object SeedDataFactory {
       db,
       id = FAMILY_RAMPRASAD_ID,
       code = "HH-RMP-014",
-      villageId = "vil-rampur",
-      villageName = "Rampur",
+      villageId = "00000000-0000-4000-9000-000000000020",
+      villageName = "Devpur Demo Village",
       headName = "Ramesh Yadav",
       houseNumber = "House #14",
       locality = "East Tola",
@@ -93,8 +93,8 @@ object SeedDataFactory {
       db,
       id = FAMILY_YADAV_ID,
       code = "HH-RMP-019",
-      villageId = "vil-rampur",
-      villageName = "Rampur",
+      villageId = "00000000-0000-4000-9000-000000000020",
+      villageName = "Devpur Demo Village",
       headName = "Suresh Kumar",
       houseNumber = "House #19",
       locality = "Temple Ward",
@@ -107,8 +107,8 @@ object SeedDataFactory {
       db,
       id = FAMILY_SHARMA_ID,
       code = "HH-RMP-022",
-      villageId = "vil-rampur",
-      villageName = "Rampur",
+      villageId = "00000000-0000-4000-9000-000000000020",
+      villageName = "Devpur Demo Village",
       headName = "Mahesh Sharma",
       houseNumber = "House #22",
       locality = "North Tola",
@@ -123,8 +123,8 @@ object SeedDataFactory {
       db,
       id = PATIENT_SUNITA_ID,
       familyId = FAMILY_RAMPRASAD_ID,
-      villageId = "vil-rampur",
-      villageName = "Rampur",
+      villageId = "00000000-0000-4000-9000-000000000020",
+      villageName = "Devpur Demo Village",
       houseNumber = "House #14",
       fullName = "Sunita Devi",
       ageYears = 28,
@@ -147,8 +147,8 @@ object SeedDataFactory {
       db,
       id = PATIENT_AARAV_ID,
       familyId = FAMILY_YADAV_ID,
-      villageId = "vil-rampur",
-      villageName = "Rampur",
+      villageId = "00000000-0000-4000-9000-000000000020",
+      villageName = "Devpur Demo Village",
       houseNumber = "House #19",
       fullName = "Aarav Kumar",
       ageYears = 3,
@@ -171,8 +171,8 @@ object SeedDataFactory {
       db,
       id = PATIENT_KAVITA_ID,
       familyId = FAMILY_SHARMA_ID,
-      villageId = "vil-rampur",
-      villageName = "Rampur",
+      villageId = "00000000-0000-4000-9000-000000000020",
+      villageName = "Devpur Demo Village",
       houseNumber = "House #22",
       fullName = "Kavita Sharma",
       ageYears = 34,
@@ -195,8 +195,8 @@ object SeedDataFactory {
       db,
       id = PATIENT_RAM_PRASAD_ID,
       familyId = FAMILY_RAMPRASAD_ID,
-      villageId = "vil-rampur",
-      villageName = "Rampur",
+      villageId = "00000000-0000-4000-9000-000000000020",
+      villageName = "Devpur Demo Village",
       houseNumber = "House #14",
       fullName = "Ram Prasad",
       ageYears = 64,
@@ -421,6 +421,18 @@ object SeedDataFactory {
     )
     insertSyncQueue(
       db,
+      id = "sq-sunita-patient",
+      recordType = "PATIENT",
+      recordId = PATIENT_SUNITA_ID,
+      title = "Sunita Devi • Patient Profile",
+      subtitle = "House #14 • Queued locally",
+      status = "PENDING_SYNC",
+      attemptCount = 0,
+      lastError = null,
+      updatedAt = isoDaysAgo(0, "09:41:00"),
+    )
+    insertSyncQueue(
+      db,
       id = "sq-house14-reg",
       recordType = "FAMILY",
       recordId = FAMILY_RAMPRASAD_ID,
@@ -522,7 +534,7 @@ object SeedDataFactory {
         put("risk_level", riskLevel)
         put("referral_status", referralStatus)
         put("latest_reason", latestReason)
-        put("asha_name", "Meena Kumari")
+        put("asha_name", "Kavita Demo Worker")
         put("last_visit_at", lastVisitAt)
         put("next_follow_up_at", nextFollowUpAt)
         put("follow_up_note", followUpNote)
@@ -561,9 +573,9 @@ object SeedDataFactory {
         put("id", id)
         put("patient_id", patientId)
         put("patient_name", patientName)
-        put("village_id", "vil-rampur")
+        put("village_id", "00000000-0000-4000-9000-000000000020")
         put("recorded_by", DEMO_USER_ID)
-        put("device_id", "android-seed")
+        put("device_id", "22222222-2222-4222-8222-222222222600")
         put("visit_type", visitType)
         if (bpSys != null) put("bp_systolic", bpSys) else putNull("bp_systolic")
         if (bpDia != null) put("bp_diastolic", bpDia) else putNull("bp_diastolic")

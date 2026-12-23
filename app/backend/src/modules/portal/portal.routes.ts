@@ -14,6 +14,87 @@ import {
 import { parsePaginationQuery, sendSuccess } from "../../shared/response";
 import type { AnalyticsBridgeService } from "../analytics/analyticsBridge.service";
 
+function portalCacheKeysForScope(scopeKey: string): string[] {
+  const dateKey = new Date().toISOString().slice(0, 10);
+  return [
+    CacheKeys.doctorDashboard(scopeKey, dateKey),
+    CacheKeys.supervisorDashboard(scopeKey, dateKey),
+    `portal:villages:${scopeKey}`,
+    `portal:doctor-assignments:${scopeKey}`,
+    `portal:outbreak-insights:${scopeKey}:20`,
+    `portal:outbreak-insights:${scopeKey}:50`,
+    `portal:asha-workers:${scopeKey}:20`,
+    `portal:asha-workers:${scopeKey}:50`,
+    `portal:response-tasks:${scopeKey}:20`,
+    `portal:response-tasks:${scopeKey}:50`,
+    `portal:advisories:${scopeKey}:20`,
+    `portal:advisories:${scopeKey}:50`,
+    `portal:audit:${scopeKey}:20`,
+    `portal:audit:${scopeKey}:50`,
+  ];
+}
+
+export async function invalidatePortalScopes(
+  cache: RedisCacheService,
+  l1Cache: Map<string, { value: unknown; expiresAtMs: number }>,
+  scopeKeys: readonly string[]
+): Promise<void> {
+  l1Cache.clear();
+  const uniqueScopes = [...new Set(scopeKeys.filter((k) => k.trim().length > 0))];
+  const keys = uniqueScopes.flatMap((scope) => portalCacheKeysForScope(scope));
+  await Promise.allSettled(keys.map((k) => cache.delete(k)));
+}
+
+function mapScreeningToLegacyRisk(level: string | null | undefined): "CRITICAL" | "WARNING" | "NORMAL" {
+  const normalized = (level ?? "").toUpperCase();
+  if (normalized === "RED" || normalized === "CRITICAL") return "CRITICAL";
+  if (normalized === "ORANGE" || normalized === "AMBER" || normalized === "WARNING") {
+    return "WARNING";
+  }
+  return "NORMAL";
+}
+
+function normalizeScreeningLevel(level: string | null | undefined): "RED" | "ORANGE" | "AMBER" | "GREEN" {
+  const normalized = (level ?? "").toUpperCase();
+  if (normalized === "RED" || normalized === "CRITICAL") return "RED";
+  if (normalized === "ORANGE") return "ORANGE";
+  if (normalized === "AMBER" || normalized === "WARNING") return "AMBER";
+  return "GREEN";
+}
+
+function formatVitalsSummaryFromRows(
+  vitals: Array<{ type: string; value: number; unit: string }> | null | undefined
+): string {
+  if (!vitals || vitals.length === 0) return "No vitals captured yet";
+  const byType = new Map<string, { value: number; unit: string }>();
+  for (const v of vitals) {
+    if (!byType.has(v.type)) byType.set(v.type, v);
+  }
+  const parts: string[] = [];
+  const sys = byType.get("BP_SYSTOLIC");
+  const dia = byType.get("BP_DIASTOLIC");
+  if (sys && dia) {
+    parts.push(`BP ${Math.round(sys.value)}/${Math.round(dia.value)} mmHg`);
+  }
+  const temp = byType.get("TEMPERATURE");
+  if (temp) {
+    parts.push(`Temp ${temp.value} ${temp.unit === "degC" ? "°C" : "°F"}`);
+  }
+  const spo2 = byType.get("SPO2");
+  if (spo2) {
+    parts.push(`SpO2 ${Math.round(spo2.value)}%`);
+  }
+  const rr = byType.get("RESPIRATORY_RATE");
+  if (rr) {
+    parts.push(`RR ${Math.round(rr.value)}/min`);
+  }
+  const sugar = byType.get("BLOOD_SUGAR");
+  if (sugar) {
+    parts.push(`Sugar ${Math.round(sugar.value)} mg/dL`);
+  }
+  return parts.length > 0 ? parts.join(" • ") : "Recorded vitals available";
+}
+
 /**
  * Web Portal API routes powering Doctor and Supervisor dashboards via HttpPortalService.
  * Uses PostgreSQL as authoritative store and optional Redis caching for dashboard summaries.
@@ -21,6 +102,7 @@ import type { AnalyticsBridgeService } from "../analytics/analyticsBridge.servic
 export function createPortalRouter(deps: {
   db: DbTransactionManager;
   cache: RedisCacheService;
+  l1Cache?: Map<string, { value: unknown; expiresAtMs: number }>;
   auditRepo: AuditRepository;
   analyticsBridge: AnalyticsBridgeService;
   authenticate: (req: Request, res: Response, next: NextFunction) => Promise<void>;
@@ -35,7 +117,9 @@ export function createPortalRouter(deps: {
   const scopeFor = (actor: { assignedPhcIds: readonly string[]; userId: string }): string =>
     actor.assignedPhcIds[0] ?? actor.userId;
 
-  const l1Cache = new Map<string, { value: unknown; expiresAtMs: number }>();
+  const l1Cache =
+    deps.l1Cache ?? new Map<string, { value: unknown; expiresAtMs: number }>();
+  const inFlightReads = new Map<string, Promise<unknown>>();
 
   const withCachedRead = async <T>(
     key: string,
@@ -47,39 +131,35 @@ export function createPortalRouter(deps: {
       return l1Hit.value as T;
     }
 
-    const cached = await deps.cache.get<T>(key);
-    if (cached !== null) {
-      if (l1Cache.size > 200) l1Cache.clear();
-      l1Cache.set(key, { value: cached, expiresAtMs: Date.now() + Math.min(ttlSeconds, 10) * 1000 });
-      return cached;
+    const existingFlight = inFlightReads.get(key);
+    if (existingFlight) {
+      return existingFlight as Promise<T>;
     }
-    const fresh = await loader();
-    if (l1Cache.size > 200) l1Cache.clear();
-    l1Cache.set(key, { value: fresh, expiresAtMs: Date.now() + Math.min(ttlSeconds, 10) * 1000 });
-    await deps.cache.setWithTTL(key, fresh, ttlSeconds);
-    return fresh;
+
+    const runLoad = (async () => {
+      const cached = await deps.cache.get<T>(key);
+      if (cached !== null) {
+        if (l1Cache.size > 200) l1Cache.clear();
+        l1Cache.set(key, { value: cached, expiresAtMs: Date.now() + Math.min(ttlSeconds, 10) * 1000 });
+        return cached;
+      }
+      const fresh = await loader();
+      if (l1Cache.size > 200) l1Cache.clear();
+      l1Cache.set(key, { value: fresh, expiresAtMs: Date.now() + Math.min(ttlSeconds, 10) * 1000 });
+      await deps.cache.setWithTTL(key, fresh, ttlSeconds);
+      return fresh;
+    })();
+
+    inFlightReads.set(key, runLoad);
+    try {
+      return await runLoad;
+    } finally {
+      inFlightReads.delete(key);
+    }
   };
 
   const invalidatePortalCaches = async (scopeKey: string): Promise<void> => {
-    l1Cache.clear();
-    const dateKey = new Date().toISOString().slice(0, 10);
-    const keys = [
-      CacheKeys.doctorDashboard(scopeKey, dateKey),
-      CacheKeys.supervisorDashboard(scopeKey, dateKey),
-      `portal:villages:${scopeKey}`,
-      `portal:doctor-assignments:${scopeKey}`,
-      `portal:outbreak-insights:${scopeKey}:20`,
-      `portal:outbreak-insights:${scopeKey}:50`,
-      `portal:asha-workers:${scopeKey}:20`,
-      `portal:asha-workers:${scopeKey}:50`,
-      `portal:response-tasks:${scopeKey}:20`,
-      `portal:response-tasks:${scopeKey}:50`,
-      `portal:advisories:${scopeKey}:20`,
-      `portal:advisories:${scopeKey}:50`,
-      `portal:audit:${scopeKey}:20`,
-      `portal:audit:${scopeKey}:50`,
-    ];
-    await Promise.allSettled(keys.map((k) => deps.cache.delete(k)));
+    await invalidatePortalScopes(deps.cache, l1Cache, [scopeKey]);
   };
 
   // ── Doctor Overview (Redis-cached summary + single-SQL PostgreSQL query) ──
@@ -107,9 +187,18 @@ export function createPortalRouter(deps: {
                 critical_cases: Array<{
                   patient_id: string;
                   full_name: string;
+                  approx_age_years: number | null;
+                  gender: string | null;
+                  pregnancy_status: string | null;
+                  household_label: string | null;
                   village_id: string;
                   village_name: string;
+                  phc_name: string | null;
+                  assigned_asha_name: string | null;
                   screening_risk_level: string;
+                  referral_status: string | null;
+                  reasons: string[] | null;
+                  vitals: Array<{ type: string; value: number; unit: string }> | null;
                   recorded_at: string;
                 }>;
               }>(
@@ -121,16 +210,59 @@ export function createPortalRouter(deps: {
                      COUNT(*) FILTER (WHERE status = 'TREATED')::int AS treated_count
                    FROM referrals
                  ),
-                 crit AS (
+                 latest_crit AS (
                    SELECT DISTINCT ON (hv.patient_id)
-                          hv.patient_id, hm.full_name, hv.village_id, v.name AS village_name,
-                          re.screening_risk_level::text AS screening_risk_level, hv.recorded_at
+                          hv.id AS visit_id,
+                          hv.patient_id,
+                          hm.full_name,
+                          hm.approx_age_years,
+                          hm.gender,
+                          hm.pregnancy_status,
+                          COALESCE(hh.household_label, 'Protected') AS household_label,
+                          hv.village_id,
+                          v.name AS village_name,
+                          COALESCE(p.name, 'Assigned PHC') AS phc_name,
+                          COALESCE(u_asha.full_name, 'Assigned ASHA') AS assigned_asha_name,
+                          re.id AS eval_id,
+                          COALESCE(re.screening_risk_level::text, CASE re.risk_category WHEN 'CRITICAL' THEN 'RED' WHEN 'WARNING' THEN 'ORANGE' ELSE 'GREEN' END) AS screening_risk_level,
+                          hv.recorded_at,
+                          (
+                            SELECT r.status::text
+                            FROM referrals r
+                            WHERE r.patient_id = hv.patient_id
+                            ORDER BY r.created_at DESC
+                            LIMIT 1
+                          ) AS referral_status
                    FROM health_visits hv
                    JOIN household_members hm ON hm.id = hv.patient_id
+                   LEFT JOIN households hh ON hh.id = hm.household_id
                    JOIN villages v ON v.id = hv.village_id
+                   LEFT JOIN phcs p ON p.id = v.phc_id
+                   LEFT JOIN users u_asha ON u_asha.id = hv.asha_worker_id
                    JOIN risk_evaluations re ON re.visit_id = hv.id
-                   WHERE re.screening_risk_level IN ('RED', 'ORANGE')
                    ORDER BY hv.patient_id, hv.recorded_at DESC
+                 ),
+                 crit AS (
+                   SELECT lc.*,
+                          COALESCE(
+                            (SELECT json_agg(rer.reason_text)
+                             FROM risk_evaluation_reasons rer
+                             WHERE rer.risk_evaluation_id = lc.eval_id),
+                            '[]'::json
+                          ) AS reasons,
+                          COALESCE(
+                            (SELECT json_agg(json_build_object(
+                               'type', vv.measurement_type,
+                               'value', vv.numeric_value::float8,
+                               'unit', vv.unit
+                             ) ORDER BY vv.measured_at ASC)
+                             FROM visit_vitals vv
+                             WHERE vv.visit_id = lc.visit_id),
+                            '[]'::json
+                          ) AS vitals
+                   FROM latest_crit lc
+                   WHERE lc.screening_risk_level IN ('RED', 'ORANGE')
+                   ORDER BY CASE lc.screening_risk_level WHEN 'RED' THEN 0 WHEN 'ORANGE' THEN 1 ELSE 2 END, lc.recorded_at DESC
                    LIMIT 10
                  )
                  SELECT
@@ -155,35 +287,46 @@ export function createPortalRouter(deps: {
                 kpis: {
                   totalScreened: row?.total_screened ?? 0,
                   newHighRiskCount: referralCounts.NEW ?? 0,
-                  criticalCount: criticalCases.filter((r) => r.screening_risk_level === "RED")
+                  criticalCount: criticalCases.filter((r) => normalizeScreeningLevel(r.screening_risk_level) === "RED")
                     .length,
                   awaitingReviewCount: referralCounts.NEW ?? 0,
                   referredCount: referralCounts.REFERRED ?? 0,
                   followUpDueCount: 0,
                 },
-                recentCriticalCases: criticalCases.map((r) => ({
-                  id: r.patient_id,
-                  fullName: r.full_name,
-                  ageSummary: "Recorded",
-                  ageYears: 0,
-                  gender: "FEMALE",
-                  householdLabel: "Protected",
-                  villageId: r.village_id,
-                  villageName: r.village_name,
-                  phcName: "Assigned PHC",
-                  assignedAshaName: "Assigned ASHA",
-                  categories: ["GENERAL"],
-                  pregnancyStatus: "NONE",
-                  latestRiskLevel: r.screening_risk_level === "RED" ? "CRITICAL" : "WARNING",
-                  latestScreeningRiskLevel: r.screening_risk_level,
-                  latestReasons: ["Rule-evaluated high-risk alert"],
-                  latestVitalsSummary: "Inspect detail view",
-                  latestVisitAtUtc: r.recorded_at,
-                  referralStatus: "NEW",
-                  isNewSyncAlert: true,
-                  followUpDueAtUtc: null,
-                  isSyntheticDemo: true,
-                })),
+                recentCriticalCases: criticalCases.map((r) => {
+                  const screeningLevel = normalizeScreeningLevel(r.screening_risk_level);
+                  const categories: string[] = [];
+                  if (r.pregnancy_status && r.pregnancy_status !== "NONE") categories.push("PREGNANT");
+                  if (typeof r.approx_age_years === "number" && r.approx_age_years < 5) categories.push("CHILD_UNDER_5");
+                  if (typeof r.approx_age_years === "number" && r.approx_age_years >= 60) categories.push("ELDERLY");
+                  if (categories.length === 0) categories.push("GENERAL");
+                  const reasons =
+                    r.reasons && r.reasons.length > 0 ? r.reasons : ["Rule-evaluated high-risk alert"];
+                  return {
+                    id: r.patient_id,
+                    fullName: r.full_name,
+                    ageSummary:
+                      typeof r.approx_age_years === "number" ? `${r.approx_age_years}y` : "Recorded",
+                    ageYears: r.approx_age_years ?? 0,
+                    gender: r.gender === "MALE" ? "MALE" : r.gender === "OTHER" ? "OTHER" : "FEMALE",
+                    householdLabel: r.household_label ?? "Protected",
+                    villageId: r.village_id,
+                    villageName: r.village_name,
+                    phcName: r.phc_name ?? "Assigned PHC",
+                    assignedAshaName: r.assigned_asha_name ?? "Assigned ASHA",
+                    categories,
+                    pregnancyStatus: r.pregnancy_status ?? "NONE",
+                    latestRiskLevel: mapScreeningToLegacyRisk(screeningLevel),
+                    latestScreeningRiskLevel: screeningLevel,
+                    latestReasons: reasons,
+                    latestVitalsSummary: formatVitalsSummaryFromRows(r.vitals),
+                    latestVisitAtUtc: r.recorded_at,
+                    referralStatus: r.referral_status ?? "NEW",
+                    isNewSyncAlert: (r.referral_status ?? "NEW") === "NEW",
+                    followUpDueAtUtc: null,
+                    isSyntheticDemo: true,
+                  };
+                }),
                 referralCounts,
                 villageConcerns: [],
               };
@@ -217,61 +360,149 @@ export function createPortalRouter(deps: {
                 visits_7d: number;
                 open_tasks: number;
                 asha_count: number;
+                unsynced_devices: number;
                 villages: Array<{
                   id: string;
                   name: string;
                   phc_name: string;
                   estimated_population: number | null;
+                  assigned_doctor_name: string | null;
+                  asha_count: number | null;
+                  total_households: number | null;
+                  screened_households: number | null;
+                  visits_7d: number | null;
+                  green_count: number | null;
+                  amber_count: number | null;
+                  orange_count: number | null;
+                  red_count: number | null;
+                  open_tasks_count: number | null;
+                  last_data_at: string | null;
                 }>;
               }>(
-                `WITH vlist AS (
-                   SELECT v.id, v.name, p.name AS phc_name, v.estimated_population
+                `WITH vm AS (
+                   SELECT * FROM app_get_supervisor_village_metrics()
+                 ),
+                 am AS (
+                   SELECT * FROM app_get_supervisor_asha_metrics()
+                 ),
+                 vlist AS (
+                   SELECT v.id, v.name, p.name AS phc_name, v.estimated_population,
+                          COALESCE((
+                            SELECT u.full_name
+                            FROM doctor_village_assignments dva
+                            JOIN users u ON u.id = dva.doctor_user_id
+                            WHERE dva.village_id = v.id AND dva.status <> 'CANCELLED'
+                            ORDER BY dva.created_at DESC
+                            LIMIT 1
+                          ), 'Assigned PHC Doctor') AS assigned_doctor_name,
+                          COALESCE(vm.asha_count, 1) AS asha_count,
+                          COALESCE(vm.total_households, 0) AS total_households,
+                          COALESCE(vm.screened_households, 0) AS screened_households,
+                          COALESCE(vm.visits_7d, 0) AS visits_7d,
+                          COALESCE(vm.green_count, 0) AS green_count,
+                          COALESCE(vm.amber_count, 0) AS amber_count,
+                          COALESCE(vm.orange_count, 0) AS orange_count,
+                          COALESCE(vm.red_count, 0) AS red_count,
+                          COALESCE(vm.open_tasks_count, 0) AS open_tasks_count,
+                          vm.last_data_at
                    FROM villages v
                    JOIN phcs p ON p.id = v.phc_id
+                   LEFT JOIN vm ON vm.village_id = v.id
                    WHERE v.status = 'ACTIVE'
                    ORDER BY v.name ASC
                  )
                  SELECT
-                   (SELECT COUNT(*)::int FROM health_visits WHERE recorded_at >= NOW() - INTERVAL '7 days') AS visits_7d,
+                   COALESCE((SELECT SUM(visits_7d)::int FROM vm), 0) AS visits_7d,
                    (SELECT COUNT(*)::int FROM response_tasks WHERE status IN ('NEW', 'ASSIGNED', 'IN_PROGRESS')) AS open_tasks,
                    (SELECT COUNT(*)::int FROM asha_worker_profiles) AS asha_count,
+                   COALESCE((
+                     SELECT COUNT(*)::int
+                     FROM am
+                     WHERE last_sync_at IS NULL OR last_sync_at < NOW() - INTERVAL '3 days'
+                   ), 0) AS unsynced_devices,
                    COALESCE((SELECT json_agg(vlist) FROM vlist), '[]'::json) AS villages`
               );
               const row = singleRes.rows[0];
-              const villages = row?.villages ?? [];
+              const rawVillages = row?.villages ?? [];
+              const mappedVillages = rawVillages.map((v) => {
+                const greenCount = Number(v.green_count ?? 0);
+                const amberCount = Number(v.amber_count ?? 0);
+                const orangeCount = Number(v.orange_count ?? 0);
+                const redCount = Number(v.red_count ?? 0);
+                const totalHouseholds = Number(v.total_households ?? 0);
+                const screenedHouseholds = Number(v.screened_households ?? 0);
+                const visits7d = Number(v.visits_7d ?? 0);
+                const status: "CRITICAL" | "WARNING" | "NORMAL" =
+                  redCount > 0 ? "CRITICAL" : orangeCount > 0 || amberCount > 0 ? "WARNING" : "NORMAL";
+                const statusReason =
+                  redCount > 0
+                    ? `${redCount} Urgent (RED) and ${orangeCount} Prompt (ORANGE) screenings require follow-up`
+                    : orangeCount > 0 || amberCount > 0
+                      ? `${orangeCount} Prompt (ORANGE) and ${amberCount} Recheck (AMBER) screenings recorded`
+                      : visits7d > 0
+                        ? `${visits7d} field screenings recorded in past 7 days`
+                        : "Live PostgreSQL village operational summary";
+                return {
+                  id: v.id,
+                  name: v.name,
+                  phcName: v.phc_name,
+                  assignedDoctorName: v.assigned_doctor_name ?? "Assigned PHC Doctor",
+                  ashaCount: Number(v.asha_count ?? 1),
+                  totalHouseholds: Math.max(totalHouseholds, screenedHouseholds),
+                  screenedHouseholds,
+                  totalVisits7d: visits7d,
+                  greenCount,
+                  amberCount,
+                  orangeCount,
+                  redCount,
+                  status,
+                  statusReason,
+                  lastDataAtUtc: v.last_data_at ?? new Date().toISOString(),
+                  estimatedPopulation: v.estimated_population ?? 1000,
+                };
+              });
+
+              const totalHouseholdsAll = mappedVillages.reduce((acc, v) => acc + v.totalHouseholds, 0);
+              const totalScreenedAll = mappedVillages.reduce((acc, v) => acc + v.screenedHouseholds, 0);
+              const highRiskTotal = mappedVillages.reduce(
+                (acc, v) => acc + v.redCount + v.orangeCount,
+                0
+              );
+              const escalations = mappedVillages
+                .filter((v) => v.redCount > 0 || v.orangeCount > 0)
+                .map((v) => ({
+                  id: `esc-${v.id}`,
+                  villageName: v.name,
+                  alertTitle:
+                    v.redCount > 0
+                      ? `${v.redCount} RED urgent & ${v.orangeCount} ORANGE screening alerts`
+                      : `${v.orangeCount} ORANGE prompt clinical review alerts`,
+                  alertAgeHours: Math.max(
+                    1,
+                    Math.round((Date.now() - Date.parse(v.lastDataAtUtc)) / 3_600_000)
+                  ),
+                  ownerName: v.assignedDoctorName,
+                  escalated: v.redCount > 0,
+                }));
 
               return {
                 dataSourceMode: "api",
                 escalationThresholdHours: 24,
                 kpis: {
-                  villagesCount: villages.length,
-                  visitsThisWeek: row?.visits_7d ?? 0,
-                  highRiskCount: 0,
-                  activeAlertsCount: 0,
-                  unsyncedDevicesCount: 0,
+                  villagesCount: mappedVillages.length,
+                  visitsThisWeek: row?.visits_7d ?? mappedVillages.reduce((a, v) => a + v.totalVisits7d, 0),
+                  highRiskCount: highRiskTotal,
+                  activeAlertsCount: highRiskTotal,
+                  unsyncedDevicesCount: row?.unsynced_devices ?? 0,
                   activeAshaCount: row?.asha_count ?? 0,
-                  householdCoveragePct: 0,
+                  householdCoveragePct:
+                    totalHouseholdsAll > 0
+                      ? Math.min(100, Math.round((totalScreenedAll / totalHouseholdsAll) * 100))
+                      : 0,
                   pendingResponseTasksCount: row?.open_tasks ?? 0,
                 },
-                villages: villages.map((v) => ({
-                  id: v.id,
-                  name: v.name,
-                  phcName: v.phc_name,
-                  assignedDoctorName: "Assigned PHC Doctor",
-                  ashaCount: 1,
-                  totalHouseholds: 1,
-                  screenedHouseholds: 0,
-                  totalVisits7d: 0,
-                  greenCount: 0,
-                  amberCount: 0,
-                  orangeCount: 0,
-                  redCount: 0,
-                  status: "NORMAL",
-                  statusReason: "Live PostgreSQL village operational summary",
-                  lastDataAtUtc: new Date().toISOString(),
-                  estimatedPopulation: v.estimated_population ?? 1000,
-                })),
-                escalations: [],
+                villages: mappedVillages,
+                escalations,
               };
             })
         );
@@ -301,29 +532,57 @@ export function createPortalRouter(deps: {
                 worker_code: string;
                 full_name: string;
                 status: string;
+                primary_village_id: string | null;
+                primary_village_name: string | null;
+                visits_7d: number | null;
+                high_risk_count: number | null;
+                total_households: number | null;
+                screened_households: number | null;
+                last_sync_at: string | null;
               }>(
-                `SELECT u.id, COALESCE(a.worker_code, u.username) AS worker_code, u.full_name, u.status
-                 FROM users u
-                 LEFT JOIN asha_worker_profiles a ON a.user_id = u.id
+                `WITH am AS (
+                   SELECT * FROM app_get_supervisor_asha_metrics()
+                 )
+                 SELECT u.id, a.worker_code, u.full_name, u.status,
+                        am.primary_village_id::text, am.primary_village_name,
+                        COALESCE(am.visits_7d, 0) AS visits_7d,
+                        COALESCE(am.high_risk_count, 0) AS high_risk_count,
+                        COALESCE(am.total_households, 0) AS total_households,
+                        COALESCE(am.screened_households, 0) AS screened_households,
+                        am.last_sync_at::text
+                 FROM asha_worker_profiles a
+                 JOIN users u ON u.id = a.user_id
+                 LEFT JOIN am ON am.user_id = u.id
                  ORDER BY u.full_name ASC
                  LIMIT $1`,
                 [pageSize]
               );
-              return result.rows.map((r) => ({
-                id: r.id,
-                workerCode: r.worker_code,
-                fullName: r.full_name,
-                villageId: actor.assignedVillageIds[0] ?? "",
-                villageName: "Assigned Village",
-                visitsThisWeek: 0,
-                householdCoveragePct: 0,
-                highRiskFlagsCount: 0,
-                lastSyncAtUtc: new Date().toISOString(),
-                daysSinceLastSync: 0,
-                pendingSyncCount: 0,
-                accountStatus: r.status === "ACTIVE" ? "ACTIVE" : "INACTIVE",
-                syncWarning3PlusDays: false,
-              }));
+              const nowMs = Date.now();
+              return result.rows.map((r) => {
+                const lastSync = r.last_sync_at ?? new Date().toISOString();
+                const daysSinceLastSync = r.last_sync_at
+                  ? Math.max(0, Math.floor((nowMs - Date.parse(r.last_sync_at)) / 86_400_000))
+                  : 0;
+                const totalHh = Number(r.total_households ?? 0);
+                const screenedHh = Number(r.screened_households ?? 0);
+                const householdCoveragePct =
+                  totalHh > 0 ? Math.min(100, Math.round((screenedHh / totalHh) * 100)) : 0;
+                return {
+                  id: r.id,
+                  workerCode: r.worker_code,
+                  fullName: r.full_name,
+                  villageId: r.primary_village_id ?? actor.assignedVillageIds[0] ?? "",
+                  villageName: r.primary_village_name ?? "Assigned Village",
+                  visitsThisWeek: Number(r.visits_7d ?? 0),
+                  householdCoveragePct,
+                  highRiskFlagsCount: Number(r.high_risk_count ?? 0),
+                  lastSyncAtUtc: lastSync,
+                  daysSinceLastSync,
+                  pendingSyncCount: 0,
+                  accountStatus: r.status === "ACTIVE" ? "ACTIVE" : "INACTIVE",
+                  syncWarning3PlusDays: Boolean(r.last_sync_at && daysSinceLastSync >= 3),
+                };
+              });
             })
         );
         sendSuccess(req, res, rows);
@@ -548,27 +807,37 @@ export function createPortalRouter(deps: {
           const result = await tx.query<{
             id: string;
             patient_id: string;
+            patient_name: string | null;
             village_id: string;
+            village_name: string | null;
             severity: string;
+            referral_reasons: string[] | null;
             status: string;
             destination_facility: string | null;
             created_at: string;
             updated_at: string;
           }>(
-            `SELECT id, patient_id, village_id, severity, status, destination_facility, created_at, updated_at
-             FROM referrals
-             ORDER BY created_at DESC
+            `SELECT r.id, r.patient_id, hm.full_name AS patient_name, r.village_id,
+                    v.name AS village_name, r.severity, r.referral_reasons,
+                    r.status, r.destination_facility, r.created_at, r.updated_at
+             FROM referrals r
+             LEFT JOIN household_members hm ON hm.id = r.patient_id
+             LEFT JOIN villages v ON v.id = r.village_id
+             ORDER BY r.created_at DESC
              LIMIT $1`,
             [pageSize]
           );
           return result.rows.map((r) => ({
             id: r.id,
             patientId: r.patient_id,
-            patientName: "Patient Record",
+            patientName: r.patient_name ?? "Patient Record",
             villageId: r.village_id,
-            villageName: "Assigned Village",
+            villageName: r.village_name ?? "Assigned Village",
             severity: r.severity === "CRITICAL" ? "RED" : "ORANGE",
-            reasons: ["Clinical review item from PostgreSQL"],
+            reasons:
+              Array.isArray(r.referral_reasons) && r.referral_reasons.length > 0
+                ? r.referral_reasons
+                : ["Clinical review item from PostgreSQL"],
             status: r.status,
             destinationFacility: r.destination_facility,
             notes: null,
@@ -595,6 +864,9 @@ export function createPortalRouter(deps: {
           const result = await tx.query<{
             id: string;
             patient_id: string;
+            patient_name: string | null;
+            village_name: string | null;
+            target_asha_name: string | null;
             advice_text: string;
             recommend_repeat_screening: boolean;
             recommend_phc_attendance: boolean;
@@ -602,24 +874,31 @@ export function createPortalRouter(deps: {
             delivery_status: string;
             created_at: string;
           }>(
-            `SELECT id, patient_id, advice_text, recommend_repeat_screening,
-                    recommend_phc_attendance, send_to_asha_inbox, delivery_status, created_at
-             FROM doctor_advice
-             ORDER BY created_at DESC
+            `SELECT da.id, da.patient_id,
+                    hm.full_name AS patient_name,
+                    v.name AS village_name,
+                    asha.full_name AS target_asha_name,
+                    da.advice_text, da.recommend_repeat_screening,
+                    da.recommend_phc_attendance, da.send_to_asha_inbox, da.delivery_status, da.created_at
+             FROM doctor_advice da
+             LEFT JOIN household_members hm ON hm.id = da.patient_id
+             LEFT JOIN villages v ON v.id = hm.village_id
+             LEFT JOIN users asha ON asha.id = da.target_asha_user_id
+             ORDER BY da.created_at DESC
              LIMIT $1`,
             [pageSize]
           );
           return result.rows.map((r) => ({
             id: r.id,
             patientId: r.patient_id,
-            patientName: "Patient Record",
-            villageName: "Assigned Village",
-            targetAshaName: "Assigned ASHA",
+            patientName: r.patient_name ?? "Patient Record",
+            villageName: r.village_name ?? "Assigned Village",
+            targetAshaName: r.target_asha_name ?? "Assigned ASHA",
             adviceText: r.advice_text,
             recommendRepeatScreening: r.recommend_repeat_screening,
             recommendPhcAttendance: r.recommend_phc_attendance,
             sendToAshaInbox: r.send_to_asha_inbox,
-            deliveryStatus: r.delivery_status,
+            deliveryStatus: r.delivery_status === "QUEUED" ? "QUEUED_FOR_SYNC" : r.delivery_status,
             authorName: "PHC Medical Officer",
             createdAtUtc: r.created_at,
           }));
@@ -649,21 +928,99 @@ export function createPortalRouter(deps: {
           typeof req.query.category === "string" && req.query.category.trim() !== ""
             ? req.query.category.trim()
             : null;
+        const riskLevelParam =
+          typeof req.query.riskLevel === "string" &&
+          req.query.riskLevel.trim() !== "" &&
+          req.query.riskLevel.trim() !== "ALL"
+            ? req.query.riskLevel.trim().toUpperCase()
+            : null;
+        const statusParam =
+          typeof req.query.status === "string" &&
+          req.query.status.trim() !== "" &&
+          req.query.status.trim() !== "ALL"
+            ? req.query.status.trim().toUpperCase()
+            : null;
 
-        const rows = await deps.db.withAuthorizedTransaction(actor, async (tx) => {
+        const triageKey = `l1:triage:${scopeFor(actor)}:${villageIdParam ?? ""}:${searchParam ?? ""}:${categoryParam ?? ""}:${riskLevelParam ?? ""}:${statusParam ?? ""}`;
+        const cachedTriage = l1Cache.get(triageKey);
+        const rows =
+          cachedTriage && cachedTriage.expiresAtMs > Date.now()
+            ? (cachedTriage.value as unknown[])
+            : await (() => {
+                const existing = inFlightReads.get(triageKey);
+                if (existing) return existing as Promise<unknown[]>;
+                const flight = deps.db
+                  .withAuthorizedTransaction(actor, async (tx) => {
           const result = await tx.query<{
             id: string;
             full_name: string;
             approx_age_years: number | null;
             gender: string;
             pregnancy_status: string;
+            gestation_weeks: number | null;
+            household_label: string | null;
             village_id: string;
             village_name: string;
+            phc_name: string | null;
+            assigned_asha_name: string | null;
+            screening_risk_level: string | null;
+            latest_visit_at: string | null;
+            referral_status: string | null;
+            reasons: string[] | null;
+            vitals: Array<{ type: string; value: number; unit: string }> | null;
           }>(
             `SELECT hm.id, hm.full_name, hm.approx_age_years, hm.gender,
-                    hm.pregnancy_status, hm.village_id, v.name AS village_name
+                    hm.pregnancy_status, hm.gestation_weeks,
+                    COALESCE(hh.household_label, 'Authorized Household') AS household_label,
+                    hm.village_id, v.name AS village_name,
+                    COALESCE(p.name, 'Assigned PHC') AS phc_name,
+                    COALESCE(u_asha.full_name, 'Assigned ASHA') AS assigned_asha_name,
+                    COALESCE(
+                      re.screening_risk_level::text,
+                      CASE re.risk_category
+                        WHEN 'CRITICAL' THEN 'RED'
+                        WHEN 'WARNING' THEN 'AMBER'
+                        ELSE 'GREEN'
+                      END
+                    ) AS screening_risk_level,
+                    hv.recorded_at AS latest_visit_at,
+                    COALESCE(ref.status::text, 'NEW') AS referral_status,
+                    COALESCE(
+                      (SELECT json_agg(rer.reason_text)
+                       FROM risk_evaluation_reasons rer
+                       WHERE rer.risk_evaluation_id = re.id),
+                      '[]'::json
+                    ) AS reasons,
+                    COALESCE(
+                      (SELECT json_agg(json_build_object(
+                         'type', vv.measurement_type,
+                         'value', vv.numeric_value::float8,
+                         'unit', vv.unit
+                       ) ORDER BY vv.measured_at ASC)
+                       FROM visit_vitals vv
+                       WHERE vv.visit_id = hv.id),
+                      '[]'::json
+                    ) AS vitals
              FROM household_members hm
              JOIN villages v ON v.id = hm.village_id
+             LEFT JOIN phcs p ON p.id = v.phc_id
+             LEFT JOIN households hh ON hh.id = hm.household_id
+             LEFT JOIN LATERAL (
+               SELECT id, asha_worker_id, recorded_at
+               FROM health_visits
+               WHERE patient_id = hm.id
+               ORDER BY recorded_at DESC
+               LIMIT 1
+             ) hv ON true
+             LEFT JOIN risk_evaluations re ON re.visit_id = hv.id
+             LEFT JOIN users u_asha ON u_asha.id = hv.asha_worker_id
+             LEFT JOIN LATERAL (
+               SELECT status
+               FROM referrals
+               WHERE patient_id = hm.id
+               ORDER BY created_at DESC
+               LIMIT 1
+             ) ref ON true
              WHERE ($1::uuid IS NULL OR hm.village_id = $1::uuid)
                AND ($2::text IS NULL OR hm.full_name ILIKE $2)
                AND (
@@ -673,34 +1030,79 @@ export function createPortalRouter(deps: {
                  OR ($3 = 'ELDERLY' AND COALESCE(hm.approx_age_years, 0) >= 60)
                  OR $3 NOT IN ('PREGNANT', 'CHILD_UNDER_5', 'ELDERLY')
                )
-             ORDER BY hm.created_at DESC
+               AND (
+                 $4::text IS NULL
+                 OR COALESCE(
+                      re.screening_risk_level::text,
+                      CASE re.risk_category WHEN 'CRITICAL' THEN 'RED' WHEN 'WARNING' THEN 'AMBER' ELSE 'GREEN' END
+                    ) = $4
+                 OR ($4 = 'CRITICAL' AND COALESCE(re.screening_risk_level::text, re.risk_category::text) IN ('RED', 'CRITICAL'))
+                 OR ($4 = 'WARNING' AND COALESCE(re.screening_risk_level::text, re.risk_category::text) IN ('ORANGE', 'AMBER', 'WARNING'))
+                 OR ($4 = 'NORMAL' AND COALESCE(re.screening_risk_level::text, re.risk_category::text) IN ('GREEN', 'NORMAL'))
+               )
+               AND ($5::text IS NULL OR COALESCE(ref.status::text, 'NEW') = $5)
+             ORDER BY CASE COALESCE(re.screening_risk_level::text, CASE re.risk_category WHEN 'CRITICAL' THEN 'RED' WHEN 'WARNING' THEN 'AMBER' ELSE 'GREEN' END)
+                        WHEN 'RED' THEN 0
+                        WHEN 'ORANGE' THEN 1
+                        WHEN 'AMBER' THEN 2
+                        ELSE 3
+                      END,
+                      COALESCE(hv.recorded_at, hm.created_at) DESC
              LIMIT 50`,
-            [villageIdParam, searchParam, categoryParam]
+            [villageIdParam, searchParam, categoryParam, riskLevelParam, statusParam]
           );
-          return result.rows.map((r) => ({
-            id: r.id,
-            fullName: r.full_name,
-            ageSummary: r.approx_age_years !== null ? `${r.approx_age_years}y` : "Recorded",
-            ageYears: r.approx_age_years ?? 0,
-            gender: r.gender === "MALE" ? "MALE" : "FEMALE",
-            householdLabel: "Authorized Household",
-            villageId: r.village_id,
-            villageName: r.village_name,
-            phcName: "Assigned PHC",
-            assignedAshaName: "Assigned ASHA",
-            categories: ["GENERAL"],
-            pregnancyStatus: r.pregnancy_status ?? "NONE",
-            latestRiskLevel: "NORMAL",
-            latestScreeningRiskLevel: "GREEN",
-            latestReasons: ["Synced from PostgreSQL"],
-            latestVitalsSummary: "Available in clinical record",
-            latestVisitAtUtc: new Date().toISOString(),
-            referralStatus: "NEW",
-            isNewSyncAlert: false,
-            followUpDueAtUtc: null,
-            isSyntheticDemo: true,
-          }));
-        });
+          return result.rows.map((r) => {
+            const screeningLevel = normalizeScreeningLevel(r.screening_risk_level);
+            const categories: string[] = [];
+            if (r.pregnancy_status && r.pregnancy_status !== "NONE") categories.push("PREGNANT");
+            if (typeof r.approx_age_years === "number" && r.approx_age_years < 5) categories.push("CHILD_UNDER_5");
+            if (typeof r.approx_age_years === "number" && r.approx_age_years >= 60) categories.push("ELDERLY");
+            if (categories.length === 0) categories.push("GENERAL");
+            const reasons =
+              r.reasons && r.reasons.length > 0
+                ? r.reasons
+                : [screeningLevel === "GREEN" ? "Routine screening recorded" : "Synced from PostgreSQL"];
+            return {
+              id: r.id,
+              fullName: r.full_name,
+              ageSummary:
+                r.pregnancy_status !== "NONE"
+                  ? `${r.approx_age_years ?? 24}y (${r.pregnancy_status})`
+                  : r.approx_age_years !== null
+                    ? `${r.approx_age_years}y`
+                    : "Recorded",
+              ageYears: r.approx_age_years ?? 0,
+              gender: r.gender === "MALE" ? "MALE" : r.gender === "OTHER" ? "OTHER" : "FEMALE",
+              householdLabel: r.household_label ?? "Authorized Household",
+              villageId: r.village_id,
+              villageName: r.village_name,
+              phcName: r.phc_name ?? "Assigned PHC",
+              assignedAshaName: r.assigned_asha_name ?? "Assigned ASHA",
+              categories,
+              pregnancyStatus: r.pregnancy_status ?? "NONE",
+              gestationWeeks: r.gestation_weeks ?? undefined,
+              latestRiskLevel: mapScreeningToLegacyRisk(screeningLevel),
+              latestScreeningRiskLevel: screeningLevel,
+              latestReasons: reasons,
+              latestVitalsSummary: formatVitalsSummaryFromRows(r.vitals),
+              latestVisitAtUtc: r.latest_visit_at ?? new Date().toISOString(),
+              referralStatus: r.referral_status ?? "NEW",
+              isNewSyncAlert: (screeningLevel === "RED" || screeningLevel === "ORANGE") && (r.referral_status ?? "NEW") === "NEW",
+              followUpDueAtUtc: null,
+              isSyntheticDemo: true,
+            };
+          });
+        })
+                  .then((data) => {
+                    if (l1Cache.size > 200) l1Cache.clear();
+                    l1Cache.set(triageKey, { value: data, expiresAtMs: Date.now() + 5_000 });
+                    return data;
+                  });
+                inFlightReads.set(triageKey, flight);
+                return flight.finally(() => {
+                  inFlightReads.delete(triageKey);
+                });
+              })();
         sendSuccess(req, res, rows);
       } catch (err) {
         next(err);
@@ -822,30 +1224,79 @@ export function createPortalRouter(deps: {
                 name: string;
                 phc_name: string;
                 estimated_population: number | null;
+                assigned_doctor_name: string | null;
+                asha_count: number | null;
+                total_households: number | null;
+                screened_households: number | null;
+                visits_7d: number | null;
+                green_count: number | null;
+                amber_count: number | null;
+                orange_count: number | null;
+                red_count: number | null;
+                last_data_at: string | null;
               }>(
-                `SELECT v.id, v.name, p.name AS phc_name, v.estimated_population
-                 FROM villages v JOIN phcs p ON p.id = v.phc_id
+                `WITH vm AS (
+                   SELECT * FROM app_get_supervisor_village_metrics()
+                 )
+                 SELECT v.id, v.name, p.name AS phc_name, v.estimated_population,
+                        COALESCE((
+                          SELECT u.full_name
+                          FROM doctor_village_assignments dva
+                          JOIN users u ON u.id = dva.doctor_user_id
+                          WHERE dva.village_id = v.id AND dva.status <> 'CANCELLED'
+                          ORDER BY dva.created_at DESC
+                          LIMIT 1
+                        ), 'Assigned PHC Doctor') AS assigned_doctor_name,
+                        COALESCE(vm.asha_count, 1) AS asha_count,
+                        COALESCE(vm.total_households, 0) AS total_households,
+                        COALESCE(vm.screened_households, 0) AS screened_households,
+                        COALESCE(vm.visits_7d, 0) AS visits_7d,
+                        COALESCE(vm.green_count, 0) AS green_count,
+                        COALESCE(vm.amber_count, 0) AS amber_count,
+                        COALESCE(vm.orange_count, 0) AS orange_count,
+                        COALESCE(vm.red_count, 0) AS red_count,
+                        vm.last_data_at::text
+                 FROM villages v
+                 JOIN phcs p ON p.id = v.phc_id
+                 LEFT JOIN vm ON vm.village_id = v.id
                  WHERE v.status = 'ACTIVE'
                  ORDER BY v.name ASC`
               );
-              return result.rows.map((v) => ({
-                id: v.id,
-                name: v.name,
-                phcName: v.phc_name,
-                assignedDoctorName: "Assigned PHC Doctor",
-                ashaCount: 1,
-                totalHouseholds: 1,
-                screenedHouseholds: 0,
-                totalVisits7d: 0,
-                greenCount: 0,
-                amberCount: 0,
-                orangeCount: 0,
-                redCount: 0,
-                status: "NORMAL",
-                statusReason: "Active village in PostgreSQL",
-                lastDataAtUtc: new Date().toISOString(),
-                estimatedPopulation: v.estimated_population ?? 1000,
-              }));
+              return result.rows.map((v) => {
+                const greenCount = Number(v.green_count ?? 0);
+                const amberCount = Number(v.amber_count ?? 0);
+                const orangeCount = Number(v.orange_count ?? 0);
+                const redCount = Number(v.red_count ?? 0);
+                const totalHouseholds = Number(v.total_households ?? 0);
+                const screenedHouseholds = Number(v.screened_households ?? 0);
+                const totalVisits7d = Number(v.visits_7d ?? 0);
+                const status: "CRITICAL" | "WARNING" | "NORMAL" =
+                  redCount > 0 ? "CRITICAL" : orangeCount > 0 || amberCount > 0 ? "WARNING" : "NORMAL";
+                const statusReason =
+                  redCount > 0
+                    ? `${redCount} Urgent (RED) & ${orangeCount} Prompt (ORANGE) active cases`
+                    : orangeCount > 0 || amberCount > 0
+                      ? `${orangeCount} Prompt & ${amberCount} Recheck cases`
+                      : "Active village in PostgreSQL";
+                return {
+                  id: v.id,
+                  name: v.name,
+                  phcName: v.phc_name,
+                  assignedDoctorName: v.assigned_doctor_name ?? "Assigned PHC Doctor",
+                  ashaCount: Number(v.asha_count ?? 1),
+                  totalHouseholds: Math.max(totalHouseholds, screenedHouseholds),
+                  screenedHouseholds,
+                  totalVisits7d,
+                  greenCount,
+                  amberCount,
+                  orangeCount,
+                  redCount,
+                  status,
+                  statusReason,
+                  lastDataAtUtc: v.last_data_at ?? new Date().toISOString(),
+                  estimatedPopulation: v.estimated_population ?? 1000,
+                };
+              });
             })
         );
         sendSuccess(req, res, rows);
@@ -937,19 +1388,30 @@ export function createPortalRouter(deps: {
           );
           const patientRow = pRes.rows[0];
           const villageId = patientRow?.village_id ?? actor.assignedVillageIds[0];
-          const ashaRes = villageId
-            ? await tx.query<{ id: string; full_name: string }>(
-                `SELECT u.id, u.full_name
-                 FROM user_village_assignments uva
-                 JOIN users u ON u.id = uva.user_id
-                 JOIN asha_worker_profiles awp ON awp.user_id = u.id
-                 WHERE uva.village_id = $1 AND uva.is_active = true
-                 LIMIT 1`,
-                [villageId]
-              )
-            : { rows: [] };
-          const targetAshaId = ashaRes.rows[0]?.id ?? actor.userId;
-          const targetAshaName = ashaRes.rows[0]?.full_name ?? "Assigned ASHA";
+          const visitAshaRes = await tx.query<{ id: string; full_name: string }>(
+            `SELECT hv.asha_worker_id AS id, COALESCE(u.full_name, 'Assigned ASHA') AS full_name
+             FROM health_visits hv
+             LEFT JOIN users u ON u.id = hv.asha_worker_id
+             WHERE hv.patient_id = $1
+             ORDER BY hv.recorded_at DESC
+             LIMIT 1`,
+            [patientId]
+          );
+          const phcAshaRes =
+            !visitAshaRes.rows[0] && villageId
+              ? await tx.query<{ id: string; full_name: string }>(
+                  `SELECT awp.user_id AS id, COALESCE(u.full_name, awp.worker_code, 'Assigned ASHA') AS full_name
+                   FROM asha_worker_profiles awp
+                   JOIN villages v ON v.phc_id = awp.primary_phc_id
+                   LEFT JOIN users u ON u.id = awp.user_id
+                   WHERE v.id = $1
+                   LIMIT 1`,
+                  [villageId]
+                )
+              : { rows: [] };
+          const targetAshaId = visitAshaRes.rows[0]?.id ?? phcAshaRes.rows[0]?.id ?? actor.userId;
+          const targetAshaName =
+            visitAshaRes.rows[0]?.full_name ?? phcAshaRes.rows[0]?.full_name ?? "Assigned ASHA";
           const ins = await tx.query<{ id: string; delivery_status: string; created_at: string }>(
             `INSERT INTO doctor_advice (
                patient_id, doctor_user_id, target_asha_user_id,
@@ -1129,6 +1591,41 @@ export function createPortalRouter(deps: {
             ]
           );
           const row = ins.rows[0]!;
+          const targetVillage = (body.targetVillageName ?? "").trim();
+          const hasSpecificVillage =
+            targetVillage.length > 0 && targetVillage.toLowerCase() !== "all block villages";
+
+          if (hasSpecificVillage) {
+            await tx.query(
+              `INSERT INTO advisory_targets (advisory_id, target_type, target_entity_id)
+               SELECT $1::uuid, 'VILLAGE', v.id
+               FROM villages v
+               WHERE LOWER(v.name) = LOWER($2)
+               ON CONFLICT DO NOTHING`,
+              [row.id, targetVillage]
+            );
+            await tx.query(
+              `INSERT INTO advisory_delivery_status (advisory_id, recipient_user_id, delivery_state)
+               SELECT DISTINCT $1::uuid, uva.user_id, 'PENDING_SYNC'
+               FROM user_village_assignments uva
+               JOIN villages v ON v.id = uva.village_id
+               JOIN asha_worker_profiles awp ON awp.user_id = uva.user_id
+               WHERE LOWER(v.name) = LOWER($2) AND uva.is_active = true
+               ON CONFLICT DO NOTHING`,
+              [row.id, targetVillage]
+            );
+          } else {
+            await tx.query(
+              `INSERT INTO advisory_delivery_status (advisory_id, recipient_user_id, delivery_state)
+               SELECT DISTINCT $1::uuid, awp.user_id, 'PENDING_SYNC'
+               FROM asha_worker_profiles awp
+               JOIN users u ON u.id = awp.user_id
+               WHERE u.status = 'ACTIVE'
+               ON CONFLICT DO NOTHING`,
+              [row.id]
+            );
+          }
+
           return {
             id: row.id,
             title: body.title ?? "Operational Advisory",
@@ -1328,30 +1825,69 @@ export function createPortalRouter(deps: {
           45,
           () =>
             deps.db.withAuthorizedTransaction(actor, async (tx) => {
-              const vRes = await tx.query<{ id: string; name: string; phc_name: string; estimated_population: number | null }>(
-                `SELECT v.id, v.name, p.name AS phc_name, v.estimated_population
-                 FROM villages v JOIN phcs p ON p.id = v.phc_id WHERE v.id = $1 LIMIT 1`,
+              const vRes = await tx.query<{
+                id: string;
+                name: string;
+                phc_name: string;
+                estimated_population: number | null;
+                asha_count: number | null;
+                total_households: number | null;
+                screened_households: number | null;
+                visits_7d: number | null;
+                green_count: number | null;
+                amber_count: number | null;
+                orange_count: number | null;
+                red_count: number | null;
+                last_data_at: string | null;
+              }>(
+                `WITH vm AS (
+                   SELECT * FROM app_get_supervisor_village_metrics()
+                 )
+                 SELECT v.id, v.name, p.name AS phc_name, v.estimated_population,
+                        COALESCE(vm.asha_count, 1) AS asha_count,
+                        COALESCE(vm.total_households, 0) AS total_households,
+                        COALESCE(vm.screened_households, 0) AS screened_households,
+                        COALESCE(vm.visits_7d, 0) AS visits_7d,
+                        COALESCE(vm.green_count, 0) AS green_count,
+                        COALESCE(vm.amber_count, 0) AS amber_count,
+                        COALESCE(vm.orange_count, 0) AS orange_count,
+                        COALESCE(vm.red_count, 0) AS red_count,
+                        vm.last_data_at::text
+                 FROM villages v
+                 JOIN phcs p ON p.id = v.phc_id
+                 LEFT JOIN vm ON vm.village_id = v.id
+                 WHERE v.id = $1 LIMIT 1`,
                 [villageId]
               );
               const v = vRes.rows[0];
               if (!v) return null;
+              const greenCount = Number(v.green_count ?? 0);
+              const amberCount = Number(v.amber_count ?? 0);
+              const orangeCount = Number(v.orange_count ?? 0);
+              const redCount = Number(v.red_count ?? 0);
+              const totalHouseholds = Number(v.total_households ?? 0);
+              const screenedHouseholds = Number(v.screened_households ?? 0);
+              const totalVisits7d = Number(v.visits_7d ?? 0);
               return {
                 village: {
                   id: v.id,
                   name: v.name,
                   phcName: v.phc_name,
                   assignedDoctorName: "Assigned PHC Doctor",
-                  ashaCount: 1,
-                  totalHouseholds: 1,
-                  screenedHouseholds: 0,
-                  totalVisits7d: 0,
-                  greenCount: 0,
-                  amberCount: 0,
-                  orangeCount: 0,
-                  redCount: 0,
-                  status: "NORMAL",
-                  statusReason: "Loaded from PostgreSQL",
-                  lastDataAtUtc: new Date().toISOString(),
+                  ashaCount: Number(v.asha_count ?? 1),
+                  totalHouseholds: Math.max(totalHouseholds, screenedHouseholds),
+                  screenedHouseholds,
+                  totalVisits7d,
+                  greenCount,
+                  amberCount,
+                  orangeCount,
+                  redCount,
+                  status: redCount > 0 ? "CRITICAL" : orangeCount > 0 || amberCount > 0 ? "WARNING" : "NORMAL",
+                  statusReason:
+                    redCount > 0
+                      ? `${redCount} urgent (RED) cases loaded from PostgreSQL`
+                      : "Loaded from PostgreSQL",
+                  lastDataAtUtc: v.last_data_at ?? new Date().toISOString(),
                   estimatedPopulation: v.estimated_population ?? 1000,
                 },
                 ashaWorkers: [],
@@ -1561,45 +2097,264 @@ export function createPortalRouter(deps: {
           const memberRes = await tx.query<{
             id: string;
             full_name: string;
+            approx_age_years: number | null;
             gender: string;
             pregnancy_status: string;
+            gestation_weeks: number | null;
             village_id: string;
+            village_name: string | null;
+            phc_name: string | null;
+            household_label: string | null;
           }>(
-            `SELECT id, full_name, gender, pregnancy_status, village_id
-             FROM household_members WHERE id = $1 LIMIT 1`,
+            `SELECT hm.id, hm.full_name, hm.approx_age_years, hm.gender,
+                    hm.pregnancy_status, hm.gestation_weeks, hm.village_id,
+                    v.name AS village_name, p.name AS phc_name,
+                    hh.household_label
+             FROM household_members hm
+             LEFT JOIN households hh ON hh.id = hm.household_id
+             LEFT JOIN villages v ON v.id = hm.village_id
+             LEFT JOIN phcs p ON p.id = v.phc_id
+             WHERE hm.id = $1 LIMIT 1`,
             [patientId]
           );
           const m = memberRes.rows[0];
           if (!m) {
             throw new NotFoundError("Patient not found.");
           }
+
+          const visitsRes = await tx.query<{
+            visit_id: string;
+            recorded_at: string;
+            origin_mode: "OFFLINE" | "ONLINE";
+            primary_category_code: string;
+            asha_name: string | null;
+            risk_category: string | null;
+            screening_risk_level: string | null;
+            rule_version: string | null;
+            recent_activity: string | null;
+            recent_heat_exposure: string | null;
+            resting_before_measurement: boolean | null;
+            measurement_quality: string | null;
+            reasons: Array<{ reason_code: string; reason_text: string }> | null;
+            vitals: Array<{
+              type: string;
+              value: number;
+              unit: string;
+              measuredAtUtc: string;
+              isRepeat: boolean;
+            }> | null;
+            symptoms: string[] | null;
+          }>(
+            `SELECT hv.id AS visit_id,
+                    hv.recorded_at,
+                    hv.origin_mode,
+                    hv.primary_category_code,
+                    u_asha.full_name AS asha_name,
+                    re.risk_category::text AS risk_category,
+                    re.screening_risk_level::text AS screening_risk_level,
+                    re.rule_version,
+                    vac.recent_activity,
+                    vac.recent_heat_exposure,
+                    vac.resting_before_measurement,
+                    vac.measurement_quality,
+                    COALESCE(
+                      (SELECT json_agg(json_build_object(
+                         'reason_code', rer.reason_code,
+                         'reason_text', rer.reason_text
+                       ))
+                       FROM risk_evaluation_reasons rer
+                       JOIN risk_evaluations re2 ON re2.id = rer.risk_evaluation_id
+                       WHERE re2.visit_id = hv.id),
+                      '[]'::json
+                    ) AS reasons,
+                    COALESCE(
+                      (SELECT json_agg(json_build_object(
+                         'type', vv.measurement_type,
+                         'value', vv.numeric_value::float8,
+                         'unit', vv.unit,
+                         'measuredAtUtc', vv.measured_at,
+                         'isRepeat', vv.is_repeat_measurement
+                       ) ORDER BY vv.measured_at ASC)
+                       FROM visit_vitals vv
+                       WHERE vv.visit_id = hv.id),
+                      '[]'::json
+                    ) AS vitals,
+                    COALESCE(
+                      (SELECT json_agg(vs.symptom_label)
+                       FROM visit_symptoms vs
+                       WHERE vs.visit_id = hv.id),
+                      '[]'::json
+                    ) AS symptoms
+             FROM health_visits hv
+             LEFT JOIN users u_asha ON u_asha.id = hv.asha_worker_id
+             LEFT JOIN risk_evaluations re ON re.visit_id = hv.id
+             LEFT JOIN visit_activity_contexts vac ON vac.visit_id = hv.id
+             WHERE hv.patient_id = $1
+             ORDER BY hv.recorded_at DESC
+             LIMIT 25`,
+            [patientId]
+          );
+
+          const refsRes = await tx.query<{
+            id: string;
+            severity: string;
+            referral_reasons: string[] | null;
+            status: string;
+            destination_facility: string | null;
+            created_at: string;
+            updated_at: string;
+          }>(
+            `SELECT id, severity, referral_reasons, status, destination_facility, created_at, updated_at
+             FROM referrals
+             WHERE patient_id = $1
+             ORDER BY created_at DESC
+             LIMIT 20`,
+            [patientId]
+          );
+
+          const adviceRes = await tx.query<{
+            id: string;
+            advice_text: string;
+            recommend_repeat_screening: boolean;
+            recommend_phc_attendance: boolean;
+            send_to_asha_inbox: boolean;
+            delivery_status: string;
+            target_asha_name: string | null;
+            author_name: string | null;
+            created_at: string;
+          }>(
+            `SELECT da.id, da.advice_text, da.recommend_repeat_screening,
+                    da.recommend_phc_attendance, da.send_to_asha_inbox, da.delivery_status,
+                    u_asha.full_name AS target_asha_name,
+                    u_doc.full_name AS author_name,
+                    da.created_at
+             FROM doctor_advice da
+             LEFT JOIN users u_asha ON u_asha.id = da.target_asha_user_id
+             LEFT JOIN users u_doc ON u_doc.id = da.doctor_user_id
+             WHERE da.patient_id = $1
+             ORDER BY da.created_at DESC
+             LIMIT 20`,
+            [patientId]
+          );
+
+          const latestVisit = visitsRes.rows[0];
+          const latestScreening = normalizeScreeningLevel(
+            latestVisit?.screening_risk_level ?? latestVisit?.risk_category
+          );
+          const latestReasons =
+            latestVisit?.reasons && latestVisit.reasons.length > 0
+              ? latestVisit.reasons.map((r) => r.reason_text)
+              : ["Loaded from PostgreSQL"];
+          const latestRef = refsRes.rows[0];
+          const categories: string[] = [];
+          if (m.pregnancy_status && m.pregnancy_status !== "NONE") categories.push("PREGNANT");
+          if (typeof m.approx_age_years === "number" && m.approx_age_years < 5) categories.push("CHILD_UNDER_5");
+          if (typeof m.approx_age_years === "number" && m.approx_age_years >= 60) categories.push("ELDERLY");
+          if (categories.length === 0) categories.push("GENERAL");
+
           return {
             patient: {
               id: m.id,
               fullName: m.full_name,
-              ageSummary: "Recorded",
-              ageYears: 0,
-              gender: m.gender === "MALE" ? "MALE" : "FEMALE",
-              householdLabel: "Authorized Household",
+              ageSummary:
+                typeof m.approx_age_years === "number" ? `${m.approx_age_years}y` : "Recorded",
+              ageYears: m.approx_age_years ?? 0,
+              gender: m.gender === "MALE" ? "MALE" : m.gender === "OTHER" ? "OTHER" : "FEMALE",
+              householdLabel: m.household_label ?? "Authorized Household",
               villageId: m.village_id,
-              villageName: "Assigned Village",
-              phcName: "Assigned PHC",
-              assignedAshaName: "Assigned ASHA",
-              categories: ["GENERAL"],
+              villageName: m.village_name ?? "Assigned Village",
+              phcName: m.phc_name ?? "Assigned PHC",
+              assignedAshaName: latestVisit?.asha_name ?? "Assigned ASHA",
+              categories,
               pregnancyStatus: m.pregnancy_status ?? "NONE",
-              latestRiskLevel: "NORMAL",
-              latestScreeningRiskLevel: "GREEN",
-              latestReasons: [],
-              latestVitalsSummary: "Loaded from PostgreSQL",
-              latestVisitAtUtc: new Date().toISOString(),
-              referralStatus: "NEW",
-              isNewSyncAlert: false,
+              gestationWeeks: m.gestation_weeks ?? undefined,
+              latestRiskLevel: mapScreeningToLegacyRisk(latestScreening),
+              latestScreeningRiskLevel: latestScreening,
+              latestReasons,
+              latestVitalsSummary: formatVitalsSummaryFromRows(latestVisit?.vitals),
+              latestVisitAtUtc: latestVisit?.recorded_at ?? new Date().toISOString(),
+              referralStatus: latestRef?.status ?? "NEW",
+              isNewSyncAlert:
+                (latestScreening === "RED" || latestScreening === "ORANGE") &&
+                (latestRef?.status ?? "NEW") === "NEW",
               followUpDueAtUtc: null,
               isSyntheticDemo: true,
             },
-            visits: [],
-            referrals: [],
-            adviceHistory: [],
+            visits: visitsRes.rows.map((v) => {
+              const sLevel = normalizeScreeningLevel(v.screening_risk_level ?? v.risk_category);
+              const reasonList = v.reasons ?? [];
+              return {
+                id: v.visit_id,
+                patientId: m.id,
+                recordedAtUtc: v.recorded_at,
+                originMode: v.origin_mode,
+                syncStatus: "SYNCED",
+                ashaWorkerName: v.asha_name ?? "Assigned ASHA",
+                primaryCategory: v.primary_category_code ?? "GENERAL",
+                riskLevel: mapScreeningToLegacyRisk(sLevel),
+                screeningRiskLevel: sLevel,
+                ruleVersion: v.rule_version ?? "placeholder-dev-v0",
+                ruleIds: reasonList.map((r) => r.reason_code),
+                riskReasons: reasonList.map((r) => r.reason_text),
+                requiredNextAction:
+                  sLevel === "RED"
+                    ? "Urgent PHC clinical evaluation and stabilization"
+                    : sLevel === "ORANGE"
+                      ? "Prompt PHC medical officer review"
+                      : sLevel === "AMBER"
+                        ? "Recheck vitals after rest and monitor"
+                        : "Continue routine scheduled follow-up",
+                vitals: v.vitals ?? [],
+                symptoms: v.symptoms ?? [],
+                activityContext: {
+                  recentActivity: v.recent_activity ?? "RESTING",
+                  recentHeatExposure: v.recent_heat_exposure ?? "NONE",
+                  restingBeforeMeasurement: v.resting_before_measurement ?? true,
+                  measurementQuality: v.measurement_quality ?? "GOOD",
+                  interpretationText:
+                    v.resting_before_measurement === false
+                      ? "Recorded without prior seated rest; consider repeat reading if clinically safe."
+                      : "Measured in calm resting state.",
+                },
+              };
+            }),
+            referrals: refsRes.rows.map((r) => ({
+              id: r.id,
+              patientId: m.id,
+              patientName: m.full_name,
+              villageId: m.village_id,
+              villageName: m.village_name ?? "Assigned Village",
+              severity: r.severity === "CRITICAL" ? "RED" : "ORANGE",
+              reasons:
+                Array.isArray(r.referral_reasons) && r.referral_reasons.length > 0
+                  ? r.referral_reasons
+                  : latestReasons,
+              status: r.status,
+              destinationFacility: r.destination_facility,
+              notes: null,
+              assignedDoctorName: "Assigned PHC Doctor",
+              createdAtUtc: r.created_at,
+              updatedAtUtc: r.updated_at,
+            })),
+            adviceHistory: adviceRes.rows.map((a) => ({
+              id: a.id,
+              patientId: m.id,
+              patientName: m.full_name,
+              villageName: m.village_name ?? "Assigned Village",
+              targetAshaName: a.target_asha_name ?? "Assigned ASHA",
+              adviceText: a.advice_text,
+              recommendRepeatScreening: a.recommend_repeat_screening,
+              recommendPhcAttendance: a.recommend_phc_attendance,
+              sendToAshaInbox: a.send_to_asha_inbox,
+              deliveryStatus:
+                a.delivery_status === "READ_BY_ASHA"
+                  ? "READ_BY_ASHA"
+                  : a.delivery_status === "SYNCED_TO_DEVICE"
+                    ? "DELIVERED"
+                    : "QUEUED_FOR_SYNC",
+              authorName: a.author_name ?? "PHC Medical Officer",
+              createdAtUtc: a.created_at,
+            })),
           };
         });
         sendSuccess(req, res, detail);

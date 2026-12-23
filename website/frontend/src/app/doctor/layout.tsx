@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { AccessDeniedView } from "@/features/auth/AccessDeniedView";
 import { DoctorShell } from "@/features/doctor/DoctorShell";
+import { fetchLiveNotificationsForSession } from "@/lib/liveNotifications";
 import { getServerSession } from "@/lib/serverAuth";
-import { getAuthService } from "@/services";
 
 export default async function DoctorLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession();
@@ -14,7 +14,7 @@ export default async function DoctorLayout({ children }: { children: React.React
     return <AccessDeniedView user={session.user} attemptedArea="Doctor" />;
   }
 
-  const notifications = await getAuthService().getNotificationsForRole("DOCTOR");
+  const notifications = await fetchLiveNotificationsForSession("DOCTOR");
 
   return (
     <DoctorShell user={session.user} notifications={notifications}>

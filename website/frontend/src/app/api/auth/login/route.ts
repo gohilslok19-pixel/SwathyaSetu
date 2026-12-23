@@ -52,10 +52,15 @@ export async function POST(request: Request) {
     const { backendApiUrl } = getServerBackendConfig();
     let backendRes: Response;
     try {
+      const fwdFor = request.headers.get("x-forwarded-for");
       backendRes = await fetch(`${backendApiUrl}/api/v1/auth/login`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(fwdFor ? { "X-Forwarded-For": fwdFor } : {}),
+        },
         body: JSON.stringify({ identifier, password, surface: "ANDROID" }),
+        signal: AbortSignal.timeout(20_000),
       });
     } catch {
       return NextResponse.json(

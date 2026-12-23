@@ -27,6 +27,11 @@ export interface DatabaseHealthReport {
   status: "up" | "down";
   latencyMs: number;
   checkedAtUtc: string;
+  pool?: {
+    totalCount: number;
+    idleCount: number;
+    waitingCount: number;
+  };
 }
 
 export interface DbTransactionManager {

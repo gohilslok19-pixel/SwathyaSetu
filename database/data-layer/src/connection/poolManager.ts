@@ -148,12 +148,22 @@ export class PgPoolManager implements DbTransactionManager {
         status: "up",
         latencyMs: Date.now() - start,
         checkedAtUtc: new Date().toISOString(),
+        pool: {
+          totalCount: this.pool.totalCount,
+          idleCount: this.pool.idleCount,
+          waitingCount: this.pool.waitingCount,
+        },
       };
     } catch {
       return {
         status: "down",
         latencyMs: Date.now() - start,
         checkedAtUtc: new Date().toISOString(),
+        pool: {
+          totalCount: this.pool.totalCount,
+          idleCount: this.pool.idleCount,
+          waitingCount: this.pool.waitingCount,
+        },
       };
     } finally {
       client?.release();

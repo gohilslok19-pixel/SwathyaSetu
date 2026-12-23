@@ -5,6 +5,7 @@ import { Bell, Check } from "lucide-react";
 import { PageHeader } from "@/components/layout";
 import { AlertBanner, Badge, Button, Card, CardContent, EmptyState } from "@/components/ui";
 import type { RoleNotificationItem } from "@/features/auth/types";
+import { publicConfig } from "@/lib/env";
 import { formatDateTime } from "@/lib/utils";
 import type { UserRole } from "@/types/domain";
 
@@ -19,6 +20,29 @@ export interface NotificationsViewProps {
 export function NotificationsView({ role, initialNotifications }: NotificationsViewProps) {
   const [items, setItems] = React.useState<RoleNotificationItem[]>(initialNotifications);
   const [filter, setFilter] = React.useState<"ALL" | "UNREAD">("ALL");
+
+  React.useEffect(() => {
+    if (publicConfig.dataMode !== "api") return;
+    const id = window.setInterval(async () => {
+      try {
+        const res = await fetch("/api/auth/notifications", {
+          credentials: "include",
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          ok?: boolean;
+          notifications?: RoleNotificationItem[];
+        };
+        if (json.ok && Array.isArray(json.notifications)) {
+          setItems(json.notifications);
+        }
+      } catch {
+        // Keep current notifications on transient network error
+      }
+    }, 10_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const visibleItems = React.useMemo(
     () => (filter === "UNREAD" ? items.filter((item) => !item.read) : items),
@@ -39,7 +63,11 @@ export function NotificationsView({ role, initialNotifications }: NotificationsV
     <div className="space-y-6">
       <PageHeader
         title="Notifications"
-        description={`Role-scoped feed for ${role} workflows (synthetic Phase 1 preview).`}
+        description={
+          publicConfig.dataMode === "api"
+            ? `Live priority alert outbox feed for ${role} workflows (auto-refreshes every 10s).`
+            : `Role-scoped feed for ${role} workflows (synthetic preview mode).`
+        }
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -71,8 +99,16 @@ export function NotificationsView({ role, initialNotifications }: NotificationsV
 
       <AlertBanner
         variant="info"
-        title="Development Notification Feed"
-        description="Live clinical critical alerts and supervisor escalations will connect to this feed in Phases 2 and 3."
+        title={
+          publicConfig.dataMode === "api"
+            ? "Live Priority Alert Outbox Feed"
+            : "Development Notification Feed"
+        }
+        description={
+          publicConfig.dataMode === "api"
+            ? "Connected to /api/v1/alerts/priority (AI-bypassed RED & ORANGE triage outbox with role-based PII isolation)."
+            : "Running in synthetic mock mode. Switch NEXT_PUBLIC_DATA_MODE=api to stream live PostgreSQL priority alerts."
+        }
       />
 
       {visibleItems.length === 0 ? (

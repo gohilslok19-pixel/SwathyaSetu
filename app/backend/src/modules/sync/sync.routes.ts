@@ -13,6 +13,7 @@ export function createSyncRouter(deps: {
   db: DbTransactionManager;
   syncService: OfflineSyncService;
   metrics: DatabaseMetricsCollector;
+  onBatchAccepted?: (actor: { userId: string; assignedPhcIds: readonly string[] }) => Promise<void> | void;
   authenticate: (req: Request, res: Response, next: NextFunction) => Promise<void>;
   requireRoles: (
     roles: readonly UserRole[],
@@ -35,6 +36,12 @@ export function createSyncRouter(deps: {
         const body = req.body as SyncBatchSubmitInput;
         const result = await deps.syncService.processBatch(actor, body);
         deps.metrics.recordSyncBatch(result.acceptedCount, result.rejectedCount);
+        if (result.acceptedCount > 0 && deps.onBatchAccepted) {
+          await deps.onBatchAccepted({
+            userId: actor.userId,
+            assignedPhcIds: actor.assignedPhcIds,
+          });
+        }
         sendSuccess(req, res, result, 200);
       } catch (err) {
         next(err);

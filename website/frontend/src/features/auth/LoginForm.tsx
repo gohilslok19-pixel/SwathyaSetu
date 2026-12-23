@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { HeartPulse, Lock, ShieldCheck, Stethoscope, Users } from "lucide-react";
+import { HeartPulse, Lock, ShieldCheck, Smartphone, Stethoscope, Users } from "lucide-react";
 import {
   AlertBanner,
   Badge,
@@ -245,6 +246,28 @@ export function LoginForm() {
             </CardContent>
           </Card>
         ) : null}
+
+        <Card className="border-teal/30 bg-teal/5">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+            <div className="flex items-center gap-2.5 text-xs">
+              <Smartphone className="h-4 w-4 text-teal shrink-0" />
+              <div>
+                <p className="font-semibold text-ink">Testing on Laptop Localhost Only?</p>
+                <p className="text-ink-secondary">
+                  Open the browser ASHA Phone Emulator side-by-side with the Doctor Portal.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/asha"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-hover transition-colors"
+            >
+              Open ASHA Emulator (/asha)
+            </Link>
+          </CardContent>
+        </Card>
 
         <p className="text-center text-xs text-ink-muted">
           SwasthSetu supports screening and care coordination; clinical decisions remain with

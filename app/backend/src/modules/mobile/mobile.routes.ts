@@ -12,6 +12,7 @@ import type { RuleRegistryService } from "../rules/rules.service";
 export function createMobileRouter(deps: {
   db: DbTransactionManager;
   ruleRegistry?: RuleRegistryService;
+  l1Cache?: Map<string, { value: unknown; expiresAtMs: number }>;
   authenticate: (req: Request, res: Response, next: NextFunction) => Promise<void>;
   requireRoles: (
     roles: readonly UserRole[],
@@ -20,6 +21,10 @@ export function createMobileRouter(deps: {
 }): Router {
   const router = Router();
   router.use(deps.authenticate);
+
+  const l1Cache =
+    deps.l1Cache ?? new Map<string, { value: unknown; expiresAtMs: number }>();
+  const inFlightBootstrap = new Map<string, Promise<unknown>>();
 
   /**
    * Pulls assigned villages, doctor advice inbox, supervisor advisories, and
@@ -32,8 +37,24 @@ export function createMobileRouter(deps: {
       try {
         const actor = req.actor!;
         const { pageSize } = parsePaginationQuery(req);
+        const deviceRuleVersion = req.query.ruleVersion
+          ? String(req.query.ruleVersion)
+          : undefined;
+        const deviceRuleChecksum = req.query.ruleChecksum
+          ? String(req.query.ruleChecksum)
+          : undefined;
+        const activeRuleSet = deps.ruleRegistry?.getActiveBundle() ?? null;
+        const cacheKey = `mobile:bootstrap:${actor.userId}:${pageSize}:${activeRuleSet?.ruleVersion ?? "none"}:${activeRuleSet?.checksumSha256 ?? "none"}:${deviceRuleVersion ?? ""}:${deviceRuleChecksum ?? ""}`;
 
-        const payload = await deps.db.withAuthorizedTransaction(actor, async (tx) => {
+        const cachedHit = l1Cache.get(cacheKey);
+        if (cachedHit && cachedHit.expiresAtMs > Date.now()) {
+          sendSuccess(req, res, cachedHit.value);
+          return;
+        }
+
+        let flight = inFlightBootstrap.get(cacheKey);
+        if (!flight) {
+          flight = deps.db.withAuthorizedTransaction(actor, async (tx) => {
           const villages = await tx.query(
             `SELECT v.id, v.phc_id, v.code, v.name, p.name AS phc_name, p.contact_phone AS phc_phone
              FROM villages v
@@ -45,17 +66,20 @@ export function createMobileRouter(deps: {
           );
 
           const adviceInbox = await tx.query(
-            `SELECT id, patient_id, referral_id, advice_text, recommend_repeat_screening,
-                    recommend_phc_attendance, delivery_status, created_at
-             FROM doctor_advice
-             WHERE send_to_asha_inbox = true
-             ORDER BY created_at DESC
+            `SELECT da.id, da.patient_id, da.referral_id,
+                    COALESCE(hm.full_name, 'Patient Record') AS patient_name,
+                    da.advice_text, da.recommend_repeat_screening,
+                    da.recommend_phc_attendance, da.delivery_status, da.created_at
+             FROM doctor_advice da
+             LEFT JOIN household_members hm ON hm.id = da.patient_id
+             WHERE da.send_to_asha_inbox = true
+             ORDER BY da.created_at DESC
              LIMIT $1`,
             [pageSize]
           );
 
           const advisories = await tx.query(
-            `SELECT a.id, a.title, a.message_body, a.priority, a.published_at, a.expires_at,
+            `SELECT DISTINCT a.id, a.title, a.message_body, a.priority, a.published_at, a.expires_at,
                     ads.delivery_state
              FROM advisories a
              JOIN advisory_delivery_status ads ON ads.advisory_id = a.id
@@ -75,13 +99,6 @@ export function createMobileRouter(deps: {
             [pageSize]
           );
 
-          const deviceRuleVersion = req.query.ruleVersion
-            ? String(req.query.ruleVersion)
-            : undefined;
-          const deviceRuleChecksum = req.query.ruleChecksum
-            ? String(req.query.ruleChecksum)
-            : undefined;
-          const activeRuleSet = deps.ruleRegistry?.getActiveBundle() ?? null;
           const freshness = deps.ruleRegistry?.checkFreshness(
             deviceRuleVersion,
             deviceRuleChecksum
@@ -103,6 +120,19 @@ export function createMobileRouter(deps: {
             syncedAtUtc: new Date().toISOString(),
           };
         });
+          inFlightBootstrap.set(cacheKey, flight);
+        }
+
+        let payload: unknown;
+        try {
+          payload = await flight;
+        } finally {
+          if (inFlightBootstrap.get(cacheKey) === flight) {
+            inFlightBootstrap.delete(cacheKey);
+          }
+        }
+        if (l1Cache.size > 200) l1Cache.clear();
+        l1Cache.set(cacheKey, { value: payload, expiresAtMs: Date.now() + 3_000 });
 
         sendSuccess(req, res, payload);
       } catch (err) {

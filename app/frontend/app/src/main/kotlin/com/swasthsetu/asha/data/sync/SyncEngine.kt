@@ -32,6 +32,7 @@ import kotlinx.serialization.json.put
 data class SyncFamilyPayload(
   val id: String,
   val village_id: String,
+  val household_code: String = "",
   val head_name: String,
   val ward: String,
   val phone: String? = null,
@@ -61,6 +62,7 @@ data class SyncPatientPayload(
 data class SyncVisitPayload(
   val id: String,
   val patient_id: String,
+  val household_id: String? = null,
   val village_id: String,
   val recorded_by: String,
   val device_id: String,
@@ -306,14 +308,22 @@ class DefaultSyncTransport : SyncTransport {
                 "payload",
                 buildJsonObject {
                   put("villageId", toUuidString(fam.village_id))
-                  put("householdCode", fam.id.take(32))
-                  put("addressSummary", fam.ward)
+                  put("householdLabel", fam.household_code.ifBlank { fam.id.take(32) }.take(80))
+                  put("headOfHouseholdName", fam.head_name.ifBlank { "Household Head" }.take(160))
+                  put("minimalAddress", fam.ward)
                 }
               )
             }
           )
         }
         for (pat in payload.patients) {
+          val normalizedGender =
+            when (pat.gender.trim().uppercase()) {
+              "M", "MALE" -> "MALE"
+              "F", "FEMALE" -> "FEMALE"
+              "O", "OTHER" -> "OTHER"
+              else -> "UNDISCLOSED"
+            }
           add(
             buildJsonObject {
               put("clientEventUuid", toUuidString(pat.id))
@@ -324,15 +334,37 @@ class DefaultSyncTransport : SyncTransport {
                   put("householdId", toUuidString(pat.family_id))
                   put("villageId", toUuidString(pat.village_id))
                   put("fullName", pat.full_name)
-                  put("ageYearsApprox", pat.age_years)
-                  put("gender", pat.gender)
-                  put("pregnancyStatus", if (pat.is_pregnant) "PREGNANT" else "NONE")
+                  put("approxAgeYears", pat.age_years.coerceIn(0, 130))
+                  put("gender", normalizedGender)
+                  put(
+                    "categoryCodes",
+                    buildJsonArray {
+                      if (pat.is_pregnant) add(JsonPrimitive("PREGNANT"))
+                      else if (pat.age_years < 5) add(JsonPrimitive("CHILD_UNDER_5"))
+                      else if (pat.age_years >= 60) add(JsonPrimitive("ELDERLY"))
+                      else add(JsonPrimitive("GENERAL"))
+                    }
+                  )
                 }
               )
             }
           )
         }
         for (vis in payload.visits) {
+          val resolvedHouseholdId = vis.household_id ?: vis.patient_id
+          val mappedRiskCategory =
+            when (vis.risk_level.uppercase()) {
+              "CRITICAL", "RED" -> "CRITICAL"
+              "WARNING", "ORANGE", "AMBER" -> "WARNING"
+              else -> "NORMAL"
+            }
+          val mappedScreeningLevel =
+            when (vis.risk_level.uppercase()) {
+              "CRITICAL", "RED" -> "RED"
+              "WARNING", "ORANGE" -> "ORANGE"
+              "AMBER" -> "AMBER"
+              else -> "GREEN"
+            }
           add(
             buildJsonObject {
               put("clientEventUuid", toUuidString(vis.id))
@@ -341,7 +373,7 @@ class DefaultSyncTransport : SyncTransport {
                 "payload",
                 buildJsonObject {
                   put("patientId", toUuidString(vis.patient_id))
-                  put("householdId", toUuidString(vis.patient_id))
+                  put("householdId", toUuidString(resolvedHouseholdId))
                   put("villageId", toUuidString(vis.village_id))
                   put("primaryCategoryCode", "GENERAL")
                   put("recordedAtUtc", vis.recorded_at)
@@ -355,8 +387,11 @@ class DefaultSyncTransport : SyncTransport {
                       vis.bp_diastolic?.let {
                         add(buildVitalJson("BP_DIASTOLIC", it.toDouble(), "mmHg", vis.recorded_at))
                       }
+                      vis.temperature_f?.let {
+                        add(buildVitalJson("TEMPERATURE", it, "degF", vis.recorded_at))
+                      }
                       vis.spo2?.let {
-                        add(buildVitalJson("SPO2", it.toDouble(), "%", vis.recorded_at))
+                        add(buildVitalJson("SPO2", it.toDouble(), "percent", vis.recorded_at))
                       }
                       vis.respiratory_rate?.let {
                         add(buildVitalJson("RESPIRATORY_RATE", it.toDouble(), "breaths/min", vis.recorded_at))
@@ -382,17 +417,10 @@ class DefaultSyncTransport : SyncTransport {
                   put(
                     "evaluation",
                     buildJsonObject {
-                      put("ruleSetId", toUuidString("swasthsetu-age-rule-v1"))
-                      put("ruleVersion", "1.0.0-draft")
-                      put(
-                        "riskCategory",
-                        when (vis.risk_level.uppercase()) {
-                          "CRITICAL", "RED" -> "CRITICAL"
-                          "WARNING", "ORANGE", "AMBER" -> "WARNING"
-                          else -> "NORMAL"
-                        }
-                      )
-                      put("screeningRiskLevel", vis.risk_level.uppercase())
+                      put("ruleSetId", "00000000-0000-4000-9000-000000000400")
+                      put("ruleVersion", "placeholder-dev-v0")
+                      put("riskCategory", mappedRiskCategory)
+                      put("screeningRiskLevel", mappedScreeningLevel)
                       put("evaluationSource", "LOCAL_DEVICE")
                       put("evaluatedAtUtc", vis.recorded_at)
                       put(
@@ -625,9 +653,22 @@ class SyncCoordinator(
     val patientIds = pendingItems.filter { it.recordType == "PATIENT" }.map { it.recordId }.toSet()
     val visitIds = pendingItems.filter { it.recordType == "VISIT" }.map { it.recordId }.toSet()
 
-    val families = repo.getPendingFamiliesByIds(familyIds).map { it.toDto() }
-    val patients = repo.getPendingPatientsByIds(patientIds).map { it.toDto() }
-    val visits = repo.getPendingVisitsByIds(visitIds).map { it.toDto() }
+    val allPatients = repo.getAllPatients()
+    val patientById = allPatients.associateBy { it.id }
+    val visitsRaw = repo.getPendingVisitsByIds(visitIds)
+
+    val neededPatientIds =
+      (patientIds + visitsRaw.map { it.patientId }.filter { pid ->
+        patientById[pid]?.syncStatus != com.swasthsetu.asha.data.model.SyncStatus.SYNCED
+      }).toSet()
+    val neededFamilyIds =
+      (familyIds +
+        neededPatientIds.mapNotNull { pid -> patientById[pid]?.familyId } +
+        visitsRaw.mapNotNull { v -> patientById[v.patientId]?.familyId }).toSet()
+
+    val families = repo.getPendingFamiliesByIds(neededFamilyIds).map { it.toDto() }
+    val patients = repo.getPendingPatientsByIds(neededPatientIds).map { it.toDto() }
+    val visits = visitsRaw.map { v -> v.toDto(patientById[v.patientId]?.familyId) }
 
     val payload = SyncPushRequestDto(
       device_id = auth.deviceId,
@@ -639,13 +680,48 @@ class SyncCoordinator(
     val targetUrl =
       if (auth.dataSourceMode == DataSourceMode.MOCK) "mock://sync-api" else auth.syncApiUrl
 
-    val response =
+    var effectiveToken = auth.sessionToken
+    val activeUser = auth.activeUser
+    if (
+      auth.dataSourceMode == DataSourceMode.API &&
+        activeUser != null &&
+        activeUser.isDemoUser &&
+        (effectiveToken.isNullOrBlank() || effectiveToken.startsWith("offline-jwt-"))
+    ) {
+      val refreshed = transport.loginOnline(auth.syncApiUrl, activeUser.email, "DemoAsha#2026")
+      if (refreshed.ok && !refreshed.accessToken.isNullOrBlank()) {
+        effectiveToken = refreshed.accessToken
+        repo.saveOnlineSession(activeUser, refreshed.accessToken)
+      }
+    }
+
+    var response =
       transport.pushBatch(
         baseUrl = targetUrl,
-        token = auth.sessionToken,
+        token = effectiveToken,
         payload = payload,
         simulateFailure = auth.simulateSyncFailure,
       )
+
+    if (
+      !response.success &&
+        auth.dataSourceMode == DataSourceMode.API &&
+        activeUser != null &&
+        activeUser.isDemoUser &&
+        (response.error?.code == "HTTP_401" || response.error?.code == "AUTHENTICATION_ERROR")
+    ) {
+      val refreshed = transport.loginOnline(auth.syncApiUrl, activeUser.email, "DemoAsha#2026")
+      if (refreshed.ok && !refreshed.accessToken.isNullOrBlank()) {
+        repo.saveOnlineSession(activeUser, refreshed.accessToken)
+        response =
+          transport.pushBatch(
+            baseUrl = targetUrl,
+            token = refreshed.accessToken,
+            payload = payload,
+            simulateFailure = auth.simulateSyncFailure,
+          )
+      }
+    }
 
     if (!response.success || response.data == null) {
       val reason = response.error?.message ?: "Server did not acknowledge upload"
@@ -683,6 +759,7 @@ class SyncCoordinator(
     SyncFamilyPayload(
       id = id,
       village_id = villageId,
+      household_code = householdCode,
       head_name = headName,
       ward = "$houseNumber, $locality",
       phone = phone,
@@ -708,10 +785,11 @@ class SyncCoordinator(
       updated_at = updatedAt,
     )
 
-  private fun HealthVisit.toDto(): SyncVisitPayload =
+  private fun HealthVisit.toDto(householdId: String? = null): SyncVisitPayload =
     SyncVisitPayload(
       id = id,
       patient_id = patientId,
+      household_id = householdId,
       village_id = villageId,
       recorded_by = recordedBy,
       device_id = deviceId,

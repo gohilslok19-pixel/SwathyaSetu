@@ -166,11 +166,20 @@ class SwasthSetuViewModel(application: Application) : AndroidViewModel(applicati
     repo.saveOnlineSession(resolvedUser, "offline-jwt-${UUID.randomUUID()}")
     val currentAuth = repo.getAuthState()
     if (currentAuth.dataSourceMode == DataSourceMode.API && detectDeviceOnline(app)) {
+      val loginIdentifier =
+        if (
+          cleanedId.equals(demoUser.workerCode, ignoreCase = true) ||
+            cleanedId.equals("ASHA-UP-4082", ignoreCase = true)
+        ) {
+          demoUser.email
+        } else {
+          cleanedId
+        }
       viewModelScope.launch {
         val remoteAuth =
           syncCoordinator.loginOnline(
             baseUrl = currentAuth.syncApiUrl,
-            identifier = cleanedId,
+            identifier = loginIdentifier,
             password = password,
           )
         if (remoteAuth.ok && !remoteAuth.accessToken.isNullOrBlank()) {
@@ -433,8 +442,15 @@ class SwasthSetuViewModel(application: Application) : AndroidViewModel(applicati
   }
 
   fun updateSyncConfig(mode: DataSourceMode, apiUrl: String, simulateFailure: Boolean) {
-    repo.updateSyncPreferences(mode, apiUrl, simulateFailure)
+    repo.updateSyncPreferences(mode, apiUrl.trim(), simulateFailure)
     refreshAll()
+  }
+
+  fun saveAndSyncServerUrl(apiUrl: String) {
+    val cleanUrl = apiUrl.trim().ifEmpty { "http://10.0.2.2:4000" }
+    repo.updateSyncPreferences(DataSourceMode.API, cleanUrl, false)
+    _uiState.update { loadFreshState(isOnline = true, syncMsg = "Server URL saved: $cleanUrl") }
+    runSyncNow(silent = false)
   }
 
   fun setVoiceInputEnabled(enabled: Boolean) {

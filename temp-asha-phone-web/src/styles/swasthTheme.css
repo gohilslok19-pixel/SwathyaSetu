@@ -1,0 +1,524 @@
+:root {
+  --primary-green: #16865b;
+  --dark-green: #116746;
+  --mint-green: #e7f6ee;
+
+  --surface-bg: #f6f8f7;
+  --white-surface: #ffffff;
+  --surface-muted: #edf2ec;
+  --border-outline: #e4ebe7;
+
+  --text-primary: #182c25;
+  --text-secondary: #718078;
+  --text-muted: #434844;
+
+  --warning-amber: #f2a900;
+  --warning-container: #fff6db;
+  --on-warning-container: #4d3400;
+
+  --critical-red: #d93636;
+  --critical-container: #ffedea;
+  --on-critical-container: #690005;
+
+  --success-green: #16865b;
+  --success-container: #e7f6ee;
+  --on-success-container: #003823;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: radial-gradient(circle at top left, #e6f2ed 0%, #dce7e2 45%, #cfdad6 100%);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+.desktop-stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 14px 22px;
+  gap: 12px;
+}
+
+.desktop-toolbar {
+  width: 100%;
+  max-width: 960px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-outline);
+  border-radius: 16px;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 6px 20px rgba(24, 44, 37, 0.08);
+}
+
+.desktop-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.desktop-toolbar-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.desktop-toolbar-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 2px 0 0;
+}
+
+.desktop-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border-outline);
+  background: var(--white-surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.toolbar-btn:hover {
+  background: var(--mint-green);
+}
+
+.toolbar-btn-primary {
+  background: #0f2942;
+  border-color: #0f2942;
+  color: #ffffff;
+}
+
+.toolbar-btn-primary:hover {
+  background: #173b5e;
+}
+
+/* Android Flutter Material 3 Phone Shell (9:16.5 Aspect Ratio) */
+.phone-bezel {
+  position: relative;
+  aspect-ratio: 9 / 16.5;
+  height: min(858px, calc(100vh - 96px));
+  width: auto;
+  max-width: calc(100vw - 24px);
+  min-height: 580px;
+  border-radius: 44px;
+  background: linear-gradient(145deg, #272d2b 0%, #101413 100%);
+  padding: 11px;
+  box-shadow:
+    0 28px 60px rgba(15, 32, 26, 0.34),
+    0 0 0 2px #3c4542,
+    inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes flutterRouteEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.flutter-route-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: flutterRouteEnter 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes flutterSnackbarIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.flutter-snackbar {
+  position: absolute;
+  left: 50%;
+  bottom: 78px;
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  background: #1b2823;
+  color: #f4faf7;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(16, 28, 24, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 40;
+  animation: flutterSnackbarIn 0.22s ease-out;
+}
+
+.phone-screen {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  background: var(--surface-bg);
+  border-radius: 35px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.android-status-bar {
+  height: 30px;
+  padding: 6px 20px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--white-surface);
+  color: var(--text-primary);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 20;
+}
+
+.android-status-bar.splash-bar {
+  background: transparent;
+}
+
+.phone-camera-punch {
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #141716;
+  box-shadow: inset 0 0 0 2px #2b312f;
+}
+
+.phone-content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface-bg);
+}
+
+.screen-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+.android-gesture-bar {
+  height: 18px;
+  background: var(--white-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-top: 1px solid rgba(228, 235, 231, 0.45);
+}
+
+.android-gesture-bar.splash-gesture {
+  background: transparent;
+  border-top: none;
+}
+
+.android-gesture-pill {
+  width: 108px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(24, 44, 37, 0.25);
+}
+
+/* Cards & Material 3 surfaces */
+.sw-card {
+  background: var(--white-surface);
+  border: 1px solid var(--border-outline);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.sw-card.critical {
+  border-color: var(--critical-red);
+  border-width: 1.5px;
+}
+
+.sw-card.clickable {
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.sw-card.clickable:active {
+  transform: scale(0.99);
+}
+
+.sw-topbar {
+  background: var(--white-surface);
+  border-bottom: 1px solid var(--border-outline);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sw-btn-primary {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 16px;
+  background: var(--primary-green);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.sw-btn-primary:hover:not(:disabled) {
+  background: var(--dark-green);
+}
+
+.sw-btn-primary:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.sw-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sw-btn-secondary {
+  width: 100%;
+  min-height: 46px;
+  border: 1.25px solid var(--primary-green);
+  border-radius: 16px;
+  background: var(--mint-green);
+  color: var(--dark-green);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.sw-input {
+  width: 100%;
+  border: 1px solid var(--border-outline);
+  border-radius: 14px;
+  background: var(--surface-bg);
+  padding: 11px 13px;
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.sw-input:focus {
+  border-color: var(--primary-green);
+  background: var(--white-surface);
+}
+
+.sw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border-outline);
+  background: var(--white-surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.sw-chip.selected {
+  background: var(--mint-green);
+  border-color: var(--primary-green);
+  color: var(--dark-green);
+}
+
+.sw-chip.danger-selected {
+  background: var(--critical-container);
+  border-color: var(--critical-red);
+  color: var(--on-critical-container);
+}
+
+/* Flutter Material 3 NavigationBar + Center FAB */
+.sw-bottom-nav-wrap {
+  position: relative;
+  background: #fbfdfc;
+  border-top: 1px solid var(--border-outline);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding: 7px 4px 8px;
+  flex-shrink: 0;
+}
+
+.sw-nav-item {
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 2px;
+  transition: transform 0.12s ease, color 0.15s ease;
+}
+
+.sw-nav-item:active,
+.sw-btn-primary:active,
+.sw-btn-outline:active,
+.sw-chip:active {
+  transform: scale(0.97);
+}
+
+.nav-icon-pill {
+  width: 52px;
+  height: 28px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s cubic-bezier(0.2, 0.9, 0.3, 1), color 0.2s ease;
+}
+
+.sw-nav-item.active .nav-icon-pill {
+  background: #cdebd9;
+  color: var(--dark-green);
+}
+
+.sw-nav-item.active {
+  color: var(--dark-green);
+  font-weight: 700;
+}
+
+.sw-center-fab {
+  position: relative;
+  top: -15px;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  border: 3px solid var(--white-surface);
+  background: var(--primary-green);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(22, 134, 91, 0.36);
+  cursor: pointer;
+  margin: 0 auto;
+  transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1), background 0.15s ease;
+}
+
+.sw-center-fab:active {
+  transform: scale(0.94);
+}
+
+.sw-center-fab:hover {
+  background: var(--dark-green);
+}
+
+.tabular-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dialog overlay inside phone screen */
+.phone-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 28, 24, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.phone-dialog-card {
+  width: 100%;
+  background: var(--white-surface);
+  border-radius: 22px;
+  padding: 18px;
+  border: 1px solid var(--border-outline);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+}
+
+@media (max-width: 500px) {
+  .desktop-stage {
+    padding: 0;
+    gap: 0;
+  }
+  .desktop-toolbar {
+    border-radius: 0;
+  }
+  .phone-bezel {
+    width: 100%;
+    height: calc(100vh - 56px);
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .phone-screen {
+    border-radius: 0;
+  }
+}

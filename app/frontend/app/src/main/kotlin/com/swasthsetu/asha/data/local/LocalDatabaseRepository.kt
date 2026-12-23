@@ -405,8 +405,8 @@ class LocalDatabaseRepository(
     val household = Household(
       id = id,
       householdCode = code,
-      villageId = "vil-${villageName.trim().lowercase()}",
-      villageName = villageName.trim(),
+      villageId = user.villageId,
+      villageName = villageName.trim().ifEmpty { user.villageName },
       headName = headName.trim(),
       houseNumber = formattedHouse,
       locality = locality.trim().ifEmpty { "Main Tola" },

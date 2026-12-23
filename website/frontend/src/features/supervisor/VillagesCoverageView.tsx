@@ -46,16 +46,22 @@ export function VillagesCoverageView({
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
-  const loadVillages = React.useCallback(async () => {
-    setLoading(true);
+  const loadVillages = React.useCallback(async (forceFresh = false) => {
+    if (!forceFresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
-      const list = await getPortalService().listVillages();
+      const service = getPortalService();
+      if (forceFresh) {
+        service.clearCache?.();
+      }
+      const list = await service.listVillages();
       setVillages(list);
       const firstId = selectedVillageId || list[0]?.id || "";
       if (firstId) {
         setSelectedVillageId(firstId);
-        const det = await getPortalService().getVillageDetail(firstId);
+        const det = await service.getVillageDetail(firstId);
         setDetail(det);
       }
     } catch (err) {
@@ -66,7 +72,13 @@ export function VillagesCoverageView({
   }, [selectedVillageId]);
 
   React.useEffect(() => {
-    void loadVillages();
+    void loadVillages(false);
+    const service = getPortalService();
+    if (service.mode !== "api") return;
+    const intervalId = window.setInterval(() => {
+      void loadVillages(true);
+    }, 5_000);
+    return () => window.clearInterval(intervalId);
   }, [loadVillages]);
 
   const handleSelectVillage = async (villageId: string) => {
@@ -90,7 +102,7 @@ export function VillagesCoverageView({
               : "Inspect village health status, assigned ASHA sync status, doctor visits, and open tasks."}
           </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => void loadVillages()}>
+        <Button variant="secondary" size="sm" onClick={() => void loadVillages(true)}>
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </Button>

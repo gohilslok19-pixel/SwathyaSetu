@@ -47,11 +47,16 @@ export function AdvisoriesOperationsView({ actorName }: AdvisoriesOperationsView
   const [expiresAtUtc, setExpiresAtUtc] = React.useState("2026-12-25");
   const [publishing, setPublishing] = React.useState(false);
 
-  const loadData = React.useCallback(async () => {
-    setLoading(true);
+  const loadData = React.useCallback(async (forceFresh = false) => {
+    if (!forceFresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
       const portal = getPortalService();
+      if (forceFresh) {
+        portal.clearCache?.();
+      }
       const [adv, vList, audits] = await Promise.all([
         portal.listAdvisories(),
         portal.listVillages(),
@@ -68,7 +73,13 @@ export function AdvisoriesOperationsView({ actorName }: AdvisoriesOperationsView
   }, []);
 
   React.useEffect(() => {
-    void loadData();
+    void loadData(false);
+    const service = getPortalService();
+    if (service.mode !== "api") return;
+    const intervalId = window.setInterval(() => {
+      void loadData(true);
+    }, 5_000);
+    return () => window.clearInterval(intervalId);
   }, [loadData]);
 
   const handlePublish = async (e: React.FormEvent) => {
@@ -114,7 +125,7 @@ export function AdvisoriesOperationsView({ actorName }: AdvisoriesOperationsView
             Publish operational advisories to ASHA field apps and review supervisor administrative audit history.
           </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => void loadData()}>
+        <Button variant="secondary" size="sm" onClick={() => void loadData(true)}>
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </Button>

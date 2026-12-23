@@ -8,6 +8,7 @@ import { AppShell, type NavItem } from "@/components/layout";
 import { Badge, useToast } from "@/components/ui";
 import { GlobalSearchBox } from "./GlobalSearchBox";
 import type { AuthUser, RoleNotificationItem } from "@/features/auth/types";
+import { publicConfig } from "@/lib/env";
 import { clearPortalClientCache } from "@/services";
 
 export interface AuthenticatedShellProps {
@@ -39,11 +40,47 @@ export function AuthenticatedShell({
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [notifOpen, setNotifOpen] = React.useState(false);
   const [isLoggingOut, setIsLoggingOut] = React.useState(false);
+  const [liveNotifications, setLiveNotifications] =
+    React.useState<RoleNotificationItem[]>(notifications);
+
+  React.useEffect(() => {
+    setLiveNotifications(notifications);
+  }, [notifications]);
+
+  React.useEffect(() => {
+    if (publicConfig.dataMode !== "api") return;
+    let active = true;
+    const poll = async () => {
+      try {
+        const res = await fetch("/api/auth/notifications", {
+          credentials: "include",
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          ok?: boolean;
+          notifications?: RoleNotificationItem[];
+        };
+        if (active && json.ok && Array.isArray(json.notifications)) {
+          setLiveNotifications(json.notifications);
+        }
+      } catch {
+        // Ignore transient background poll errors
+      }
+    };
+    const id = window.setInterval(() => {
+      void poll();
+    }, 10_000);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, []);
 
   const menuRef = React.useRef<HTMLDivElement>(null);
   const notifRef = React.useRef<HTMLDivElement>(null);
 
-  const unreadCount = notifications.filter((item) => !item.read).length;
+  const unreadCount = liveNotifications.filter((item) => !item.read).length;
 
   React.useEffect(() => {
     const handleOutside = (event: MouseEvent) => {
@@ -117,7 +154,7 @@ export function AuthenticatedShell({
               </Link>
             </div>
             <div className="mt-2 space-y-2">
-              {notifications.slice(0, 3).map((item) => (
+              {liveNotifications.slice(0, 3).map((item) => (
                 <div
                   key={item.id}
                   className="rounded-lg border border-border-subtle bg-canvas/70 p-2.5 text-xs"

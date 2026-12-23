@@ -289,6 +289,7 @@ fun MainNavigation(
             onBack = { backStack.removeLastOrNull() },
             onToggleOnline = vm::toggleOnlineSimulated,
             onSyncNow = { vm.runSyncNow(silent = false) },
+            onSaveServerUrl = vm::saveAndSyncServerUrl,
             onInspectActivity = { recordId -> backStack.add(SyncErrorRetryRoute(recordId)) },
           )
         }

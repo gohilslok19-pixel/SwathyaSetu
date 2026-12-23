@@ -80,6 +80,7 @@ export interface CreateAshaWorkerPayload {
 
 export interface PortalService {
   readonly mode: DataSourceMode;
+  clearCache?(): void;
   // Doctor endpoints
   getDoctorOverview(): Promise<DoctorOverviewData>;
   listTriageQueue(filter?: TriageFilterParams): Promise<PortalPatientSummary[]>;

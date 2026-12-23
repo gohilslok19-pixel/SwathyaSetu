@@ -63,6 +63,21 @@ export class PostgresVisitRepository implements VisitRepository {
       return { created: false, visit: mapVisit(existingRes.rows[0]) };
     }
 
+    const patientLookup = await tx.query<{ id: string; household_id: string }>(
+      `SELECT id, household_id FROM household_members WHERE id = $1 OR client_generated_uuid = $1 LIMIT 1`,
+      [clean.patientId]
+    );
+    const resolvedPatientId = patientLookup.rows[0]?.id ?? clean.patientId;
+    const resolvedHouseholdId =
+      patientLookup.rows[0]?.household_id ??
+      (
+        await tx.query<{ id: string }>(
+          `SELECT id FROM households WHERE id = $1 OR client_generated_uuid = $1 LIMIT 1`,
+          [clean.householdId]
+        )
+      ).rows[0]?.id ??
+      clean.householdId;
+
     const visitRes = await tx.query<VisitRow>(
       `INSERT INTO health_visits (
          client_event_uuid, patient_id, household_id, village_id, asha_worker_id,
@@ -74,8 +89,8 @@ export class PostgresVisitRepository implements VisitRepository {
                  record_status, supersedes_visit_id`,
       [
         clean.clientEventUuid,
-        clean.patientId,
-        clean.householdId,
+        resolvedPatientId,
+        resolvedHouseholdId,
         clean.villageId,
         actor.userId,
         clean.primaryCategoryCode,
@@ -119,7 +134,7 @@ export class PostgresVisitRepository implements VisitRepository {
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
         [
           visit.id,
-          clean.patientId,
+          resolvedPatientId,
           clean.villageId,
           input.activityContext.recentActivity,
           input.activityContext.recentHeatExposure,
@@ -167,7 +182,7 @@ export class PostgresVisitRepository implements VisitRepository {
        RETURNING id`,
       [
         visit.id,
-        clean.patientId,
+        resolvedPatientId,
         clean.villageId,
         clean.evaluation.ruleSetId,
         clean.evaluation.ruleVersion,
@@ -216,7 +231,7 @@ export class PostgresVisitRepository implements VisitRepository {
          ON CONFLICT (visit_id, risk_evaluation_id) DO NOTHING`,
         [
           visit.id,
-          clean.patientId,
+          resolvedPatientId,
           clean.villageId,
           evalId,
           derivedScreeningLevel,
@@ -224,6 +239,39 @@ export class PostgresVisitRepository implements VisitRepository {
           clean.evaluation.ruleVersion,
         ]
       );
+
+      const villagePhcRes = await tx.query<{ phc_id: string }>(
+        `SELECT phc_id FROM villages WHERE id = $1 LIMIT 1`,
+        [clean.villageId]
+      );
+      const assignedPhcId = villagePhcRes.rows[0]?.phc_id ?? actor.assignedPhcIds[0] ?? null;
+      if (assignedPhcId) {
+        const referralSeverity = derivedScreeningLevel === "RED" ? "CRITICAL" : "WARNING";
+        const reasonTexts = clean.evaluation.reasons.map((r) => r.reasonText);
+        await tx.query(
+          `INSERT INTO referrals (
+             client_event_uuid, patient_id, visit_id, village_id, risk_evaluation_id,
+             severity, referral_reasons, assigned_phc_id, created_by, status, is_synthetic
+           )
+           SELECT $1, $2, $3, $4, $5, $6::risk_level, $7::jsonb, $8, $9, 'NEW'::referral_status, true
+           WHERE NOT EXISTS (SELECT 1 FROM referrals WHERE visit_id = $3 OR client_event_uuid = $1)`,
+          [
+            clean.clientEventUuid,
+            resolvedPatientId,
+            visit.id,
+            clean.villageId,
+            evalId,
+            referralSeverity,
+            JSON.stringify(
+              reasonTexts.length > 0
+                ? reasonTexts
+                : [`${derivedScreeningLevel} risk detected during field screening`]
+            ),
+            assignedPhcId,
+            actor.userId,
+          ]
+        );
+      }
     }
 
     if (input.fieldNoteText && input.fieldNoteText.trim() !== "") {

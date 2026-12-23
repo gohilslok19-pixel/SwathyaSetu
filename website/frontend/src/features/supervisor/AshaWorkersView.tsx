@@ -27,11 +27,17 @@ export function AshaWorkersView({ actorName }: AshaWorkersViewProps) {
   const [error, setError] = React.useState<string | null>(null);
   const [togglingId, setTogglingId] = React.useState<string | null>(null);
 
-  const loadWorkers = React.useCallback(async () => {
-    setLoading(true);
+  const loadWorkers = React.useCallback(async (forceFresh = false) => {
+    if (!forceFresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
-      const items = await getPortalService().listAshaWorkers();
+      const service = getPortalService();
+      if (forceFresh) {
+        service.clearCache?.();
+      }
+      const items = await service.listAshaWorkers();
       setWorkers(items);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load ASHA worker directory.");
@@ -41,7 +47,13 @@ export function AshaWorkersView({ actorName }: AshaWorkersViewProps) {
   }, []);
 
   React.useEffect(() => {
-    void loadWorkers();
+    void loadWorkers(false);
+    const service = getPortalService();
+    if (service.mode !== "api") return;
+    const intervalId = window.setInterval(() => {
+      void loadWorkers(true);
+    }, 5_000);
+    return () => window.clearInterval(intervalId);
   }, [loadWorkers]);
 
   const handleToggleStatus = async (worker: PortalAshaWorkerRecord) => {
@@ -157,7 +169,7 @@ export function AshaWorkersView({ actorName }: AshaWorkersViewProps) {
             Track weekly screening counts, pending offline queues, and 3+ day unsynced warnings.
           </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => void loadWorkers()}>
+        <Button variant="secondary" size="sm" onClick={() => void loadWorkers(true)}>
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </Button>

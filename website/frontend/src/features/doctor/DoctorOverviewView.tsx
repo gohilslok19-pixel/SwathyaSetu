@@ -36,11 +36,17 @@ export function DoctorOverviewView() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
-  const loadOverview = React.useCallback(async () => {
-    setLoading(true);
+  const loadOverview = React.useCallback(async (forceFresh = false) => {
+    if (!forceFresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
-      const result = await getPortalService().getDoctorOverview();
+      const service = getPortalService();
+      if (forceFresh) {
+        service.clearCache?.();
+      }
+      const result = await service.getDoctorOverview();
       setData(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load doctor overview.");
@@ -50,7 +56,13 @@ export function DoctorOverviewView() {
   }, []);
 
   React.useEffect(() => {
-    void loadOverview();
+    void loadOverview(false);
+    const service = getPortalService();
+    if (service.mode !== "api") return;
+    const intervalId = window.setInterval(() => {
+      void loadOverview(true);
+    }, 5_000);
+    return () => window.clearInterval(intervalId);
   }, [loadOverview]);
 
   if (loading) {
@@ -75,7 +87,7 @@ export function DoctorOverviewView() {
         title="Unable to load clinical overview"
         description={error ?? "Unexpected error loading overview metrics."}
         action={
-          <Button variant="secondary" size="sm" onClick={() => void loadOverview()}>
+          <Button variant="secondary" size="sm" onClick={() => void loadOverview(true)}>
             <RefreshCw className="h-3.5 w-3.5" />
             Retry
           </Button>
@@ -110,7 +122,7 @@ export function DoctorOverviewView() {
             Open Triage Queue
             <ArrowRight className="h-4 w-4" />
           </Link>
-          <Button variant="outline" size="sm" onClick={() => void loadOverview()}>
+          <Button variant="outline" size="sm" onClick={() => void loadOverview(true)}>
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
           </Button>

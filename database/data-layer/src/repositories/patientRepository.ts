@@ -88,12 +88,27 @@ export class PostgresPatientRepository implements PatientRepository {
     input: CreateHouseholdInput
   ): Promise<HouseholdRecord> {
     const clean = validateCreateHouseholdInput(input);
+    if (clean.clientGeneratedUuid) {
+      const existingRes = await tx.query<HouseholdRow>(
+        `SELECT id, village_id, client_generated_uuid, household_label,
+                head_of_household_name, minimal_address, record_status,
+                created_by, created_at, updated_at
+         FROM households
+         WHERE id = $1 OR client_generated_uuid = $1
+         LIMIT 1`,
+        [clean.clientGeneratedUuid]
+      );
+      if (existingRes.rows[0]) {
+        return mapHousehold(existingRes.rows[0]);
+      }
+    }
+
     const res = await tx.query<HouseholdRow>(
       `INSERT INTO households (
-         village_id, client_generated_uuid, household_label,
+         id, village_id, client_generated_uuid, household_label,
          head_of_household_name, minimal_address, created_by
        )
-       VALUES ($1, $2, $3, $4, $5, $6)
+       VALUES (COALESCE($7::uuid, gen_random_uuid()), $1, $2, $3, $4, $5, $6)
        RETURNING id, village_id, client_generated_uuid, household_label,
                  head_of_household_name, minimal_address, record_status,
                  created_by, created_at, updated_at`,
@@ -104,6 +119,7 @@ export class PostgresPatientRepository implements PatientRepository {
         clean.headOfHouseholdName,
         clean.minimalAddress ?? null,
         actor.userId,
+        clean.clientGeneratedUuid ?? null,
       ]
     );
     return mapHousehold(res.rows[0]!);
@@ -115,18 +131,39 @@ export class PostgresPatientRepository implements PatientRepository {
     input: CreateHouseholdMemberInput
   ): Promise<HouseholdMemberRecord> {
     const clean = validateCreateHouseholdMemberInput(input);
+    if (clean.clientGeneratedUuid) {
+      const existingMember = await tx.query<MemberRow>(
+        `SELECT id, household_id, village_id, client_generated_uuid, full_name,
+                date_of_birth, approx_age_years, gender, relation_to_head,
+                record_status, duplicate_of_member_id, version, created_at, updated_at
+         FROM household_members
+         WHERE id = $1 OR client_generated_uuid = $1
+         LIMIT 1`,
+        [clean.clientGeneratedUuid]
+      );
+      if (existingMember.rows[0]) {
+        return mapMember(existingMember.rows[0]);
+      }
+    }
+
+    const hhLookup = await tx.query<{ id: string }>(
+      `SELECT id FROM households WHERE id = $1 OR client_generated_uuid = $1 LIMIT 1`,
+      [clean.householdId]
+    );
+    const resolvedHouseholdId = hhLookup.rows[0]?.id ?? clean.householdId;
+
     const res = await tx.query<MemberRow>(
       `INSERT INTO household_members (
-         household_id, village_id, client_generated_uuid, full_name,
+         id, household_id, village_id, client_generated_uuid, full_name,
          date_of_birth, approx_age_years, gender, relation_to_head,
          minimal_contact_phone, created_by
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+       VALUES (COALESCE($11::uuid, gen_random_uuid()), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        RETURNING id, household_id, village_id, client_generated_uuid, full_name,
                  date_of_birth, approx_age_years, gender, relation_to_head,
                  record_status, duplicate_of_member_id, version, created_at, updated_at`,
       [
-        clean.householdId,
+        resolvedHouseholdId,
         clean.villageId,
         clean.clientGeneratedUuid ?? null,
         clean.fullName,
@@ -136,6 +173,7 @@ export class PostgresPatientRepository implements PatientRepository {
         clean.relationToHead ?? null,
         clean.minimalContactPhone ?? null,
         actor.userId,
+        clean.clientGeneratedUuid ?? null,
       ]
     );
 

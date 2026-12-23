@@ -48,11 +48,17 @@ export function ReferralsWorkflowView({ actorName }: ReferralsWorkflowViewProps)
   const [notes, setNotes] = React.useState("");
   const [saving, setSaving] = React.useState(false);
 
-  const loadReferrals = React.useCallback(async () => {
-    setLoading(true);
+  const loadReferrals = React.useCallback(async (forceFresh = false) => {
+    if (!forceFresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
-      const items = await getPortalService().listReferrals();
+      const service = getPortalService();
+      if (forceFresh) {
+        service.clearCache?.();
+      }
+      const items = await service.listReferrals();
       setReferrals(items);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load referrals.");
@@ -62,7 +68,13 @@ export function ReferralsWorkflowView({ actorName }: ReferralsWorkflowViewProps)
   }, []);
 
   React.useEffect(() => {
-    void loadReferrals();
+    void loadReferrals(false);
+    const service = getPortalService();
+    if (service.mode !== "api") return;
+    const intervalId = window.setInterval(() => {
+      void loadReferrals(true);
+    }, 5_000);
+    return () => window.clearInterval(intervalId);
   }, [loadReferrals]);
 
   const openModal = (ref: PortalReferralRecord) => {

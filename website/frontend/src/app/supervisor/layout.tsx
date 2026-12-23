@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { AccessDeniedView } from "@/features/auth/AccessDeniedView";
 import { SupervisorShell } from "@/features/supervisor/SupervisorShell";
+import { fetchLiveNotificationsForSession } from "@/lib/liveNotifications";
 import { getServerSession } from "@/lib/serverAuth";
-import { getAuthService } from "@/services";
 
 export default async function SupervisorLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession();
@@ -14,7 +14,7 @@ export default async function SupervisorLayout({ children }: { children: React.R
     return <AccessDeniedView user={session.user} attemptedArea="Supervisor" />;
   }
 
-  const notifications = await getAuthService().getNotificationsForRole("SUPERVISOR");
+  const notifications = await fetchLiveNotificationsForSession("SUPERVISOR");
 
   return (
     <SupervisorShell user={session.user} notifications={notifications}>

@@ -111,9 +111,11 @@ fun OfflineSyncStatusScreen(
   onBack: () -> Unit,
   onToggleOnline: () -> Unit,
   onSyncNow: () -> Unit,
+  onSaveServerUrl: (String) -> Unit = {},
   onInspectActivity: (String) -> Unit,
 ) {
   val summary = uiState.syncSummary
+  var serverUrlDraft by remember(uiState.auth.syncApiUrl) { mutableStateOf(uiState.auth.syncApiUrl) }
 
   Column(modifier = Modifier.fillMaxSize().background(SurfaceBg)) {
     ScreenTopBar(
@@ -223,6 +225,42 @@ fun OfflineSyncStatusScreen(
               else onSyncNow()
             },
             modifier = Modifier.weight(1f),
+          )
+        }
+      }
+
+      // Live Backend Server Endpoint Selector (Emulator vs Phone Wi-Fi LAN)
+      item {
+        SwasthCard {
+          Text("Live Backend Server (${uiState.auth.dataSourceMode.name})", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+          Text(
+            "Use 10.0.2.2:4000 on Android Emulator or your laptop Wi-Fi IP (192.168.0.101:4000) on a physical phone.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = TextMuted,
+          )
+          OutlinedTextField(
+            value = serverUrlDraft,
+            onValueChange = { serverUrlDraft = it },
+            singleLine = true,
+            label = { Text("Sync Server URL") },
+            modifier = Modifier.fillMaxWidth(),
+          )
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SelectableChip(
+              label = "Emulator (10.0.2.2)",
+              selected = serverUrlDraft == "http://10.0.2.2:4000",
+              onClick = { serverUrlDraft = "http://10.0.2.2:4000" },
+            )
+            SelectableChip(
+              label = "Phone LAN (192.168.0.101)",
+              selected = serverUrlDraft == "http://192.168.0.101:4000",
+              onClick = { serverUrlDraft = "http://192.168.0.101:4000" },
+            )
+          }
+          BigSecondaryButton(
+            text = "Connect & Sync Now",
+            leadingIcon = Icons.Filled.CloudSync,
+            onClick = { onSaveServerUrl(serverUrlDraft) },
           )
         }
       }
